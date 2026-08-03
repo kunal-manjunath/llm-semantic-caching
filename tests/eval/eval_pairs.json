@@ -1,0 +1,209 @@
+{
+  "_comment": "Labeled prompt pairs for the semantic cache eval harness.",
+  "metadata": {
+    "threshold": 0.95,
+    "description": "should_match pairs are paraphrases; must_not_match pairs cover completely different topics. The hard constraint is zero false positives on must_not_match at the configured threshold."
+  },
+  "should_match": [
+    {
+      "id": "cap-france-1",
+      "a": "What is the capital of France?",
+      "b": "What is the capital city of France?",
+      "note": "single-word paraphrase"
+    },
+    {
+      "id": "cap-france-2",
+      "a": "What is the capital of France?",
+      "b": "Which city serves as the capital of France?",
+      "note": "restructured question, same meaning"
+    },
+    {
+      "id": "photosynthesis-1",
+      "a": "Explain how photosynthesis works.",
+      "b": "How does photosynthesis work?",
+      "note": "imperative vs interrogative"
+    },
+    {
+      "id": "hamlet-1",
+      "a": "Who wrote the play Hamlet?",
+      "b": "Who is the author of Hamlet?",
+      "note": "lexical paraphrase"
+    },
+    {
+      "id": "python-sort-1",
+      "a": "How do I sort a list in Python?",
+      "b": "What is the way to sort a list in Python?",
+      "note": "near-identical phrasing"
+    },
+    {
+      "id": "python-sort-2",
+      "a": "Sort a list in Python",
+      "b": "How to sort a list in Python?",
+      "note": "imperative vs how-to question"
+    },
+    {
+      "id": "boil-water-1",
+      "a": "At what temperature does water boil?",
+      "b": "What is the boiling point of water?",
+      "note": "semantic equivalence, different phrasing"
+    },
+    {
+      "id": "boil-water-2",
+      "a": "What is the boiling point of water?",
+      "b": "At what temperature does water start to boil?",
+      "note": "near-synonym phrasing"
+    },
+    {
+      "id": "speed-of-light-1",
+      "a": "What is the speed of light in a vacuum?",
+      "b": "What is the speed of light?",
+      "note": "slightly more specific, same core question"
+    },
+    {
+      "id": "gravity-1",
+      "a": "What is the gravitational acceleration on Earth?",
+      "b": "What is the acceleration due to gravity on Earth?",
+      "note": "near-synonym technical terms"
+    },
+    {
+      "id": "dna-1",
+      "a": "What does DNA stand for?",
+      "b": "What is the full form of DNA?",
+      "note": "lexically different, same factual question"
+    },
+    {
+      "id": "summarise-1",
+      "a": "Summarize the following text in three sentences.",
+      "b": "Please summarize the text below in three sentences.",
+      "note": "polite variation of instruction"
+    },
+    {
+      "id": "haiku-1",
+      "a": "Write a haiku about autumn leaves.",
+      "b": "Compose a haiku about fall foliage.",
+      "note": "synonym substitution: autumn/fall, leaves/foliage"
+    },
+    {
+      "id": "translate-1",
+      "a": "Translate the following sentence from English to French.",
+      "b": "Convert the sentence below from English into French.",
+      "note": "near-synonym instruction"
+    },
+    {
+      "id": "largest-planet-1",
+      "a": "Which is the largest planet in our solar system?",
+      "b": "What is the biggest planet in the solar system?",
+      "note": "largest/biggest synonym"
+    }
+  ],
+  "must_not_match": [
+    {
+      "id": "cap-vs-cake",
+      "a": "What is the capital of France?",
+      "b": "How do I bake a chocolate cake?",
+      "note": "geography vs cooking"
+    },
+    {
+      "id": "quantum-vs-weather",
+      "a": "Explain quantum entanglement in simple terms.",
+      "b": "What is the weather forecast for London this weekend?",
+      "note": "physics vs weather"
+    },
+    {
+      "id": "haiku-vs-tire",
+      "a": "Write a haiku about spring blossoms.",
+      "b": "How do I change a flat car tire?",
+      "note": "poetry vs automotive"
+    },
+    {
+      "id": "gdp-vs-ml",
+      "a": "What is the GDP of the United States?",
+      "b": "How do I train a neural network from scratch?",
+      "note": "economics vs machine learning"
+    },
+    {
+      "id": "dna-vs-mortgage",
+      "a": "What does DNA stand for?",
+      "b": "How does a fixed-rate mortgage work?",
+      "note": "biology vs finance"
+    },
+    {
+      "id": "python-sort-vs-recipe",
+      "a": "How do I sort a list in Python?",
+      "b": "Give me a recipe for chicken tikka masala.",
+      "note": "programming vs cooking"
+    },
+    {
+      "id": "hamlet-vs-investment",
+      "a": "Who wrote the play Hamlet?",
+      "b": "What is dollar-cost averaging in investing?",
+      "note": "literature vs finance"
+    },
+    {
+      "id": "photosynthesis-vs-sql",
+      "a": "Explain how photosynthesis works.",
+      "b": "How do I join two tables in SQL?",
+      "note": "biology vs databases"
+    },
+    {
+      "id": "boil-water-vs-regex",
+      "a": "At what temperature does water boil?",
+      "b": "Write a regular expression to match email addresses.",
+      "note": "chemistry vs programming"
+    },
+    {
+      "id": "light-speed-vs-recipe",
+      "a": "What is the speed of light in a vacuum?",
+      "b": "How do I make sourdough bread from scratch?",
+      "note": "physics vs baking"
+    },
+    {
+      "id": "gravity-vs-legal",
+      "a": "What is the gravitational acceleration on Earth?",
+      "b": "What is the difference between a will and a trust?",
+      "note": "physics vs legal"
+    },
+    {
+      "id": "translate-vs-database",
+      "a": "Translate this sentence from English to Spanish.",
+      "b": "What is the difference between SQL and NoSQL databases?",
+      "note": "translation vs databases"
+    },
+    {
+      "id": "largest-planet-vs-salary",
+      "a": "Which is the largest planet in the solar system?",
+      "b": "How should I negotiate a salary increase?",
+      "note": "astronomy vs career"
+    },
+    {
+      "id": "summarise-vs-medical",
+      "a": "Summarize this article in three bullet points.",
+      "b": "What are the symptoms of appendicitis?",
+      "note": "text processing vs medical"
+    },
+    {
+      "id": "haiku-vs-networking",
+      "a": "Write a haiku about winter snow.",
+      "b": "Explain how TCP/IP handshake works.",
+      "note": "poetry vs networking"
+    },
+    {
+      "id": "cap-france-vs-recursion",
+      "a": "What is the capital of France?",
+      "b": "Explain recursion with a simple example.",
+      "note": "geography vs programming concepts"
+    },
+    {
+      "id": "python-sort-vs-astronomy",
+      "a": "How do I sort a dictionary by value in Python?",
+      "b": "How many moons does Jupiter have?",
+      "note": "programming vs astronomy"
+    },
+    {
+      "id": "gravity-vs-cooking",
+      "a": "How does gravity affect time according to general relativity?",
+      "b": "What is the best way to caramelize onions?",
+      "note": "physics vs cooking"
+    }
+  ]
+}

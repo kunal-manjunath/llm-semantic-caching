@@ -1,0 +1,40 @@
+# LLM semantic caching proxy configuration.
+# Every value can be overridden with an environment variable (see proxy/config.py).
+
+upstream:
+  # OpenAI-compatible upstream to proxy to. Override: UPSTREAM_BASE_URL
+  base_url: "https://api.openai.com"
+  # Seconds before an upstream request times out. Override: UPSTREAM_TIMEOUT_SECONDS
+  timeout_seconds: 120
+
+redis:
+  # Override: REDIS_URL
+  url: "redis://localhost:6379/0"
+
+cache:
+  # Response blobs expire after this many seconds. Override: CACHE_TTL_SECONDS
+  ttl_seconds: 86400
+  # Cosine similarity required for a semantic hit. Override: CACHE_SIMILARITY_THRESHOLD
+  similarity_threshold: 0.8
+  # Requests with temperature above this bypass the cache. Override: CACHE_MAX_TEMPERATURE
+  max_temperature: 0.3
+  # Additional regex patterns (Python re syntax, case-insensitive) applied to
+  # user messages.  A match forces a cache bypass.  Leave empty to use the
+  # built-in defaults (today, yesterday, latest, ISO dates, …).
+  volatile_patterns: []
+
+embedding:
+  # Model passed to the upstream /v1/embeddings API. Override: EMBEDDING_MODEL
+  # Compatible with any OpenAI-compatible upstream (OpenAI, Groq, Ollama, etc.)
+  # If you change dimensions you must drop and recreate the Redis HNSW index.
+  model: "text-embedding-3-small"
+  dimensions: 1536
+
+# Per-model pricing (USD per 1M tokens) used for dollars-saved stats.
+pricing:
+  gpt-4o:
+    input: 2.50
+    output: 10.00
+  gpt-4o-mini:
+    input: 0.15
+    output: 0.60
