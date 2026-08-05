@@ -18,6 +18,9 @@ llm_cache_tokens_saved_total{model, token_type}
 llm_cache_dollars_saved_total{model}
     Estimated USD saved by serving from cache instead of upstream.
 
+llm_cache_dollars_spent_total{model, reason}
+    Estimated USD spent on upstream chat completions (miss | bypass).
+
 llm_cache_similarity_score_histogram{result}
     result values: hit | near_miss
     Recorded at the semantic-cache decision point.
@@ -63,6 +66,15 @@ dollars_saved_total = Counter(
     "llm_cache_dollars_saved_total",
     "Estimated USD saved by serving from cache (based on config.yaml pricing table).",
     ["model"],
+)
+
+dollars_spent_total = Counter(
+    "llm_cache_dollars_spent_total",
+    (
+        "Estimated USD spent on upstream chat completions "
+        "(based on response usage × config.yaml pricing table)."
+    ),
+    ["model", "reason"],
 )
 
 # ---------------------------------------------------------------------------
@@ -146,6 +158,21 @@ def record_dollars_saved(model: str, amount: float) -> None:
             dollars_saved_total.labels(model=model).inc(amount)
     except Exception as exc:  # noqa: BLE001
         logger.debug("record_dollars_saved failed: %s", exc)
+
+
+def record_dollars_spent(model: str, amount: float, reason: str) -> None:
+    """Increment the dollars-spent counter by *amount* USD for *model*.
+
+    Args:
+        model:  Model name from the upstream response (or request fallback).
+        amount: Estimated USD cost from the pricing table.
+        reason: ``"miss"`` or ``"bypass"`` — why the request hit upstream.
+    """
+    try:
+        if amount > 0:
+            dollars_spent_total.labels(model=model, reason=reason).inc(amount)
+    except Exception as exc:  # noqa: BLE001
+        logger.debug("record_dollars_spent failed: %s", exc)
 
 
 def record_similarity(score: float, result: str) -> None:

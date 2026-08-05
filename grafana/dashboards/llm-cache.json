@@ -12,7 +12,7 @@
       }
     ]
   },
-  "description": "LLM semantic caching proxy — hit rate, cost savings, latency, cache size, and similarity threshold vs hit rate.",
+  "description": "LLM semantic caching proxy — spend vs savings, hit rate, latency, cache size, and similarity threshold vs hit rate.",
   "editable": true,
   "fiscalYearStartMonth": 0,
   "graphTooltip": 1,
@@ -42,7 +42,7 @@
         },
         "overrides": []
       },
-      "gridPos": { "h": 6, "w": 6, "x": 0, "y": 0 },
+      "gridPos": { "h": 5, "w": 4, "x": 0, "y": 0 },
       "id": 1,
       "options": {
         "colorMode": "value",
@@ -72,7 +72,53 @@
     },
     {
       "datasource": { "type": "prometheus", "uid": "prometheus" },
-      "description": "Estimated USD saved by serving from cache instead of upstream (config.yaml pricing).",
+      "description": "Estimated USD actually paid to upstream on cache misses and bypasses (response usage × config.yaml pricing).",
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "decimals": 4,
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red", "value": null }
+            ]
+          },
+          "unit": "currencyUSD"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 5, "w": 5, "x": 4, "y": 0 },
+      "id": 7,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "pluginVersion": "10.4.0",
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "editorMode": "code",
+          "expr": "sum(llm_cache_dollars_spent_total)",
+          "legendFormat": "spent",
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "title": "Actual spend (upstream)",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "description": "Estimated USD avoided by serving from cache instead of upstream (config.yaml pricing).",
       "fieldConfig": {
         "defaults": {
           "color": { "mode": "thresholds" },
@@ -88,7 +134,7 @@
         },
         "overrides": []
       },
-      "gridPos": { "h": 6, "w": 10, "x": 6, "y": 0 },
+      "gridPos": { "h": 5, "w": 5, "x": 9, "y": 0 },
       "id": 2,
       "options": {
         "colorMode": "value",
@@ -108,13 +154,207 @@
           "datasource": { "type": "prometheus", "uid": "prometheus" },
           "editorMode": "code",
           "expr": "sum(llm_cache_dollars_saved_total)",
-          "legendFormat": "total saved",
+          "legendFormat": "saved",
           "range": true,
           "refId": "A"
         }
       ],
-      "title": "Cumulative cost savings",
+      "title": "Actual savings (cache hits)",
       "type": "stat"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "description": "What you would have spent with zero cache: actual spend + avoided savings.",
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "decimals": 4,
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "orange", "value": null }
+            ]
+          },
+          "unit": "currencyUSD"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 5, "w": 5, "x": 14, "y": 0 },
+      "id": 8,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "pluginVersion": "10.4.0",
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "editorMode": "code",
+          "expr": "sum(llm_cache_dollars_spent_total) + sum(llm_cache_dollars_saved_total)",
+          "legendFormat": "would have spent",
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "title": "Would-have-spent (no cache)",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "description": "Fraction of would-have-spent that was avoided by the cache.",
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "decimals": 1,
+          "mappings": [],
+          "max": 1,
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red", "value": null },
+              { "color": "orange", "value": 0.2 },
+              { "color": "green", "value": 0.5 }
+            ]
+          },
+          "unit": "percentunit"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 5, "w": 5, "x": 19, "y": 0 },
+      "id": 9,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "pluginVersion": "10.4.0",
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "editorMode": "code",
+          "expr": "sum(llm_cache_dollars_saved_total) / (sum(llm_cache_dollars_spent_total) + sum(llm_cache_dollars_saved_total))",
+          "legendFormat": "save rate",
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "title": "Cost save rate",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "description": "Estimated USD from response usage × config.yaml pricing. Spend = upstream miss/bypass. Savings = avoided cost on cache hits. Would-have-spent = spend + savings.",
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "USD",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 15,
+            "gradientMode": "none",
+            "hideFrom": { "legend": false, "tooltip": false, "viz": false },
+            "insertNulls": false,
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "scaleDistribution": { "type": "linear" },
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": { "group": "A", "mode": "none" },
+            "thresholdsStyle": { "mode": "off" }
+          },
+          "decimals": 4,
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [{ "color": "green", "value": null }]
+          },
+          "unit": "currencyUSD"
+        },
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "actual spend" },
+            "properties": [
+              { "id": "color", "value": { "fixedColor": "red", "mode": "fixed" } }
+            ]
+          },
+          {
+            "matcher": { "id": "byName", "options": "actual savings" },
+            "properties": [
+              { "id": "color", "value": { "fixedColor": "green", "mode": "fixed" } }
+            ]
+          },
+          {
+            "matcher": { "id": "byName", "options": "would have spent (no cache)" },
+            "properties": [
+              { "id": "color", "value": { "fixedColor": "orange", "mode": "fixed" } },
+              { "id": "custom.lineStyle", "value": { "dash": [10, 10], "fill": "dash" } }
+            ]
+          }
+        ]
+      },
+      "gridPos": { "h": 10, "w": 16, "x": 0, "y": 5 },
+      "id": 10,
+      "options": {
+        "legend": {
+          "calcs": ["lastNotNull"],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": { "mode": "multi", "sort": "none" }
+      },
+      "pluginVersion": "10.4.0",
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "editorMode": "code",
+          "expr": "sum(llm_cache_dollars_spent_total)",
+          "legendFormat": "actual spend",
+          "range": true,
+          "refId": "A"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "editorMode": "code",
+          "expr": "sum(llm_cache_dollars_saved_total)",
+          "legendFormat": "actual savings",
+          "range": true,
+          "refId": "B"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "editorMode": "code",
+          "expr": "sum(llm_cache_dollars_spent_total) + sum(llm_cache_dollars_saved_total)",
+          "legendFormat": "would have spent (no cache)",
+          "range": true,
+          "refId": "C"
+        }
+      ],
+      "title": "Actual spend vs actual savings",
+      "type": "timeseries"
     },
     {
       "datasource": { "type": "prometheus", "uid": "prometheus" },
@@ -153,7 +393,7 @@
         },
         "overrides": []
       },
-      "gridPos": { "h": 6, "w": 8, "x": 16, "y": 0 },
+      "gridPos": { "h": 10, "w": 8, "x": 16, "y": 5 },
       "id": 3,
       "options": {
         "legend": {
@@ -214,7 +454,7 @@
         },
         "overrides": []
       },
-      "gridPos": { "h": 9, "w": 12, "x": 0, "y": 6 },
+      "gridPos": { "h": 9, "w": 12, "x": 0, "y": 15 },
       "id": 4,
       "options": {
         "legend": {
@@ -333,7 +573,7 @@
           }
         ]
       },
-      "gridPos": { "h": 9, "w": 12, "x": 12, "y": 6 },
+      "gridPos": { "h": 9, "w": 12, "x": 12, "y": 15 },
       "id": 5,
       "options": {
         "legend": {
@@ -438,7 +678,7 @@
           }
         ]
       },
-      "gridPos": { "h": 10, "w": 24, "x": 0, "y": 15 },
+      "gridPos": { "h": 10, "w": 24, "x": 0, "y": 24 },
       "id": 6,
       "options": {
         "legend": {
@@ -482,6 +722,6 @@
   "timezone": "browser",
   "title": "LLM Cache",
   "uid": "llm-cache",
-  "version": 1,
+  "version": 2,
   "weekStart": ""
 }

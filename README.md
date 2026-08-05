@@ -368,11 +368,17 @@ provisioned Grafana dashboard.
 
 Panels on the dashboard:
 
+- **Actual spend vs actual savings** (hero) — upstream USD spent on misses/bypasses vs USD avoided on cache hits, plus would-have-spent and cost save rate
 - Real-time hit rate (exact + semantic, excluding bypasses)
-- Cumulative cost savings (USD) and per-model breakdown
+- Cost savings by model
 - Latency comparison: cached vs uncached P50 / P95 / P99
 - Cache capacity: exact/semantic entry counts and Redis expiry rate
 - Similarity threshold vs hit rate over the past 7 days
+
+Both spend and savings are **estimates** from response `usage` × the
+`pricing` table in `config.yaml` (not provider invoices). Streaming upstream
+calls set `stream_options.include_usage=true` so usage is present in the final
+chunk.
 
 Datasource and dashboard files live under `grafana/provisioning/` and
 `grafana/dashboards/`; Grafana picks them up on startup. Change the admin

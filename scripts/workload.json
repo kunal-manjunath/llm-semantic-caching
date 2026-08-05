@@ -1,0 +1,2532 @@
+{
+  "_comment": "Load-test prompt corpus for the LLM caching proxy. Built from eval_pairs.json should_match pairs plus original unique and bypass prompts. The load_test.py driver controls the exact request mix at runtime.",
+  "metadata": {
+    "version": "2.0",
+    "description": "Real-OpenAI load test corpus sized for ~2000 requests without cold/variant cycling (180 families, 707 variants, 500 cold prompts).",
+    "model": "gpt-4o-mini",
+    "system_prompt": "Answer in 1-2 sentences.",
+    "target_requests": 2000,
+    "target_concurrency": 10,
+    "similarity_threshold": 0.92,
+    "mix": {
+      "seed_sequential": true,
+      "cold_pct": 0.25,
+      "exact_repeat_pct": 0.35,
+      "paraphrase_pct": 0.35,
+      "bypass_pct": 0.05
+    },
+    "notes": [
+      "Seeds are sent sequentially first so write-back completes before paraphrase variants are sent.",
+      "Corpus sized so cold_pct and paraphrase_pct requests do not cycle for --requests 2000.",
+      "Bypass specs trigger policy rules: multi_turn, high_temperature, or volatile_content.",
+      "All cacheable requests use temperature=0 for deterministic write-back."
+    ]
+  },
+  "paraphrase_families": [
+    {
+      "id": "cap-france",
+      "seed": "What is the capital of France?",
+      "variants": [
+        "What is the capital city of France?",
+        "Which city serves as the capital of France?",
+        "Name the capital city of France.",
+        "Tell me what France's capital city is."
+      ]
+    },
+    {
+      "id": "photosynthesis",
+      "seed": "Explain how photosynthesis works.",
+      "variants": [
+        "How does photosynthesis work?",
+        "Describe the process of photosynthesis.",
+        "What happens during photosynthesis?"
+      ]
+    },
+    {
+      "id": "hamlet",
+      "seed": "Who wrote the play Hamlet?",
+      "variants": [
+        "Who is the author of Hamlet?",
+        "Who authored the play Hamlet?",
+        "Which playwright wrote Hamlet?"
+      ]
+    },
+    {
+      "id": "python-sort",
+      "seed": "How do I sort a list in Python?",
+      "variants": [
+        "What is the way to sort a list in Python?",
+        "Sort a list in Python",
+        "How to sort a list in Python?",
+        "What method sorts a list in Python?"
+      ]
+    },
+    {
+      "id": "boil-water",
+      "seed": "At what temperature does water boil?",
+      "variants": [
+        "What is the boiling point of water?",
+        "At what temperature does water start to boil?",
+        "What temperature is needed to boil water?"
+      ]
+    },
+    {
+      "id": "speed-of-light",
+      "seed": "What is the speed of light in a vacuum?",
+      "variants": [
+        "What is the speed of light?",
+        "How fast does light travel in a vacuum?",
+        "What is the velocity of light in empty space?"
+      ]
+    },
+    {
+      "id": "gravity",
+      "seed": "What is the gravitational acceleration on Earth?",
+      "variants": [
+        "What is the acceleration due to gravity on Earth?",
+        "How strong is Earth's gravitational pull?",
+        "What is Earth's surface gravity value?"
+      ]
+    },
+    {
+      "id": "dna",
+      "seed": "What does DNA stand for?",
+      "variants": [
+        "What is the full form of DNA?",
+        "What does the abbreviation DNA mean?",
+        "Expand the acronym DNA."
+      ]
+    },
+    {
+      "id": "largest-planet",
+      "seed": "Which is the largest planet in our solar system?",
+      "variants": [
+        "What is the biggest planet in the solar system?",
+        "Which planet is the largest in our solar system?",
+        "Name the biggest planet orbiting our Sun."
+      ]
+    },
+    {
+      "id": "continent-count",
+      "seed": "How many continents are there on Earth?",
+      "variants": [
+        "What is the total number of continents in the world?",
+        "How many continents does the Earth have?",
+        "What is the count of continents on our planet?"
+      ]
+    },
+    {
+      "id": "mitosis-meiosis",
+      "seed": "What is the difference between mitosis and meiosis?",
+      "variants": [
+        "How does mitosis differ from meiosis?",
+        "Explain the distinction between mitosis and meiosis.",
+        "Compare mitosis and meiosis."
+      ]
+    },
+    {
+      "id": "binary-search",
+      "seed": "How does binary search work?",
+      "variants": [
+        "Explain the binary search algorithm.",
+        "What is binary search and how does it function?",
+        "Describe how binary search finds an element."
+      ]
+    },
+    {
+      "id": "cpu-gpu",
+      "seed": "What is the difference between a CPU and GPU?",
+      "variants": [
+        "How does a GPU differ from a CPU?",
+        "Compare CPU and GPU processing.",
+        "What distinguishes a graphics card from a processor?"
+      ]
+    },
+    {
+      "id": "relativity",
+      "seed": "What is Einstein's theory of relativity?",
+      "variants": [
+        "Can you explain Einstein's theory of relativity?",
+        "What did Einstein's relativity theory propose?",
+        "Summarize Einstein's special theory of relativity."
+      ]
+    },
+    {
+      "id": "earthquakes",
+      "seed": "What causes earthquakes?",
+      "variants": [
+        "Why do earthquakes happen?",
+        "What is the main cause of earthquakes?",
+        "How are earthquakes caused?"
+      ]
+    },
+    {
+      "id": "newton-laws",
+      "seed": "What is Newton's three laws of motion?",
+      "variants": [
+        "Can you explain Newton's three laws of motion?",
+        "Define Newton's three laws of motion in simple terms.",
+        "Give a brief explanation of Newton's three laws of motion.",
+        "How would you describe Newton's three laws of motion?"
+      ]
+    },
+    {
+      "id": "periodic-table",
+      "seed": "What is the periodic table of elements?",
+      "variants": [
+        "Can you explain the periodic table of elements?",
+        "Define the periodic table of elements in simple terms.",
+        "Give a brief explanation of the periodic table of elements.",
+        "How would you describe the periodic table of elements?"
+      ]
+    },
+    {
+      "id": "cell-membrane",
+      "seed": "What is the cell membrane?",
+      "variants": [
+        "Can you explain the cell membrane?",
+        "Define the cell membrane in simple terms.",
+        "Give a brief explanation of the cell membrane.",
+        "How would you describe the cell membrane?"
+      ]
+    },
+    {
+      "id": "mitochondria",
+      "seed": "What is mitochondria?",
+      "variants": [
+        "Can you explain mitochondria?",
+        "Define mitochondria in simple terms.",
+        "Give a brief explanation of mitochondria.",
+        "How would you describe mitochondria?"
+      ]
+    },
+    {
+      "id": "photosynthesis-light",
+      "seed": "What is the light-dependent reactions of photosynthesis?",
+      "variants": [
+        "Can you explain the light-dependent reactions of photosynthesis?",
+        "Define the light-dependent reactions of photosynthesis in simple terms.",
+        "Give a brief explanation of the light-dependent reactions of photosynthesis.",
+        "How would you describe the light-dependent reactions of photosynthesis?"
+      ]
+    },
+    {
+      "id": "dna-replication",
+      "seed": "What is DNA replication?",
+      "variants": [
+        "Can you explain DNA replication?",
+        "Define DNA replication in simple terms.",
+        "Give a brief explanation of DNA replication.",
+        "How would you describe DNA replication?"
+      ]
+    },
+    {
+      "id": "mrna",
+      "seed": "What is messenger RNA?",
+      "variants": [
+        "Can you explain messenger RNA?",
+        "Define messenger RNA in simple terms.",
+        "Give a brief explanation of messenger RNA.",
+        "How would you describe messenger RNA?"
+      ]
+    },
+    {
+      "id": "protein-synthesis",
+      "seed": "What is protein synthesis?",
+      "variants": [
+        "Can you explain protein synthesis?",
+        "Define protein synthesis in simple terms.",
+        "Give a brief explanation of protein synthesis.",
+        "How would you describe protein synthesis?"
+      ]
+    },
+    {
+      "id": "ecosystem",
+      "seed": "What is an ecosystem?",
+      "variants": [
+        "Can you explain an ecosystem?",
+        "Define an ecosystem in simple terms.",
+        "Give a brief explanation of an ecosystem.",
+        "How would you describe an ecosystem?"
+      ]
+    },
+    {
+      "id": "food-web",
+      "seed": "What is a food web?",
+      "variants": [
+        "Can you explain a food web?",
+        "Define a food web in simple terms.",
+        "Give a brief explanation of a food web.",
+        "How would you describe a food web?"
+      ]
+    },
+    {
+      "id": "carbon-cycle",
+      "seed": "What is the carbon cycle?",
+      "variants": [
+        "Can you explain the carbon cycle?",
+        "Define the carbon cycle in simple terms.",
+        "Give a brief explanation of the carbon cycle.",
+        "How would you describe the carbon cycle?"
+      ]
+    },
+    {
+      "id": "nitrogen-cycle",
+      "seed": "What is the nitrogen cycle?",
+      "variants": [
+        "Can you explain the nitrogen cycle?",
+        "Define the nitrogen cycle in simple terms.",
+        "Give a brief explanation of the nitrogen cycle.",
+        "How would you describe the nitrogen cycle?"
+      ]
+    },
+    {
+      "id": "kinetic-energy",
+      "seed": "What is kinetic energy?",
+      "variants": [
+        "Can you explain kinetic energy?",
+        "Define kinetic energy in simple terms.",
+        "Give a brief explanation of kinetic energy.",
+        "How would you describe kinetic energy?"
+      ]
+    },
+    {
+      "id": "potential-energy",
+      "seed": "What is potential energy?",
+      "variants": [
+        "Can you explain potential energy?",
+        "Define potential energy in simple terms.",
+        "Give a brief explanation of potential energy.",
+        "How would you describe potential energy?"
+      ]
+    },
+    {
+      "id": "ohms-law",
+      "seed": "What is Ohm's law?",
+      "variants": [
+        "Can you explain Ohm's law?",
+        "Define Ohm's law in simple terms.",
+        "Give a brief explanation of Ohm's law.",
+        "How would you describe Ohm's law?"
+      ]
+    },
+    {
+      "id": "electric-current",
+      "seed": "What is electric current?",
+      "variants": [
+        "Can you explain electric current?",
+        "Define electric current in simple terms.",
+        "Give a brief explanation of electric current.",
+        "How would you describe electric current?"
+      ]
+    },
+    {
+      "id": "magnetic-field",
+      "seed": "What is a magnetic field?",
+      "variants": [
+        "Can you explain a magnetic field?",
+        "Define a magnetic field in simple terms.",
+        "Give a brief explanation of a magnetic field.",
+        "How would you describe a magnetic field?"
+      ]
+    },
+    {
+      "id": "wave-frequency",
+      "seed": "What is wave frequency?",
+      "variants": [
+        "Can you explain wave frequency?",
+        "Define wave frequency in simple terms.",
+        "Give a brief explanation of wave frequency.",
+        "How would you describe wave frequency?"
+      ]
+    },
+    {
+      "id": "refraction",
+      "seed": "What is light refraction?",
+      "variants": [
+        "Can you explain light refraction?",
+        "Define light refraction in simple terms.",
+        "Give a brief explanation of light refraction.",
+        "How would you describe light refraction?"
+      ]
+    },
+    {
+      "id": "diffraction",
+      "seed": "What is diffraction of waves?",
+      "variants": [
+        "Can you explain diffraction of waves?",
+        "Define diffraction of waves in simple terms.",
+        "Give a brief explanation of diffraction of waves.",
+        "How would you describe diffraction of waves?"
+      ]
+    },
+    {
+      "id": "half-life",
+      "seed": "What is radioactive half-life?",
+      "variants": [
+        "Can you explain radioactive half-life?",
+        "Define radioactive half-life in simple terms.",
+        "Give a brief explanation of radioactive half-life.",
+        "How would you describe radioactive half-life?"
+      ]
+    },
+    {
+      "id": "isotope",
+      "seed": "What is an isotope?",
+      "variants": [
+        "Can you explain an isotope?",
+        "Define an isotope in simple terms.",
+        "Give a brief explanation of an isotope.",
+        "How would you describe an isotope?"
+      ]
+    },
+    {
+      "id": "covalent-bond",
+      "seed": "What is a covalent bond?",
+      "variants": [
+        "Can you explain a covalent bond?",
+        "Define a covalent bond in simple terms.",
+        "Give a brief explanation of a covalent bond.",
+        "How would you describe a covalent bond?"
+      ]
+    },
+    {
+      "id": "ionic-bond",
+      "seed": "What is an ionic bond?",
+      "variants": [
+        "Can you explain an ionic bond?",
+        "Define an ionic bond in simple terms.",
+        "Give a brief explanation of an ionic bond.",
+        "How would you describe an ionic bond?"
+      ]
+    },
+    {
+      "id": "ph-scale",
+      "seed": "What is the pH scale?",
+      "variants": [
+        "Can you explain the pH scale?",
+        "Define the pH scale in simple terms.",
+        "Give a brief explanation of the pH scale.",
+        "How would you describe the pH scale?"
+      ]
+    },
+    {
+      "id": "catalyst",
+      "seed": "What is a chemical catalyst?",
+      "variants": [
+        "Can you explain a chemical catalyst?",
+        "Define a chemical catalyst in simple terms.",
+        "Give a brief explanation of a chemical catalyst.",
+        "How would you describe a chemical catalyst?"
+      ]
+    },
+    {
+      "id": "enzyme",
+      "seed": "What is an enzyme?",
+      "variants": [
+        "Can you explain an enzyme?",
+        "Define an enzyme in simple terms.",
+        "Give a brief explanation of an enzyme.",
+        "How would you describe an enzyme?"
+      ]
+    },
+    {
+      "id": "hormone",
+      "seed": "What is a hormone?",
+      "variants": [
+        "Can you explain a hormone?",
+        "Define a hormone in simple terms.",
+        "Give a brief explanation of a hormone.",
+        "How would you describe a hormone?"
+      ]
+    },
+    {
+      "id": "neuron",
+      "seed": "What is a neuron?",
+      "variants": [
+        "Can you explain a neuron?",
+        "Define a neuron in simple terms.",
+        "Give a brief explanation of a neuron.",
+        "How would you describe a neuron?"
+      ]
+    },
+    {
+      "id": "synapse",
+      "seed": "What is a synapse?",
+      "variants": [
+        "Can you explain a synapse?",
+        "Define a synapse in simple terms.",
+        "Give a brief explanation of a synapse.",
+        "How would you describe a synapse?"
+      ]
+    },
+    {
+      "id": "red-blood-cell",
+      "seed": "What is a red blood cell?",
+      "variants": [
+        "Can you explain a red blood cell?",
+        "Define a red blood cell in simple terms.",
+        "Give a brief explanation of a red blood cell.",
+        "How would you describe a red blood cell?"
+      ]
+    },
+    {
+      "id": "white-blood-cell",
+      "seed": "What is a white blood cell?",
+      "variants": [
+        "Can you explain a white blood cell?",
+        "Define a white blood cell in simple terms.",
+        "Give a brief explanation of a white blood cell.",
+        "How would you describe a white blood cell?"
+      ]
+    },
+    {
+      "id": "antibiotics",
+      "seed": "What is antibiotics?",
+      "variants": [
+        "Can you explain antibiotics?",
+        "Define antibiotics in simple terms.",
+        "Give a brief explanation of antibiotics.",
+        "How would you describe antibiotics?"
+      ]
+    },
+    {
+      "id": "pasteurization",
+      "seed": "What is pasteurization?",
+      "variants": [
+        "Can you explain pasteurization?",
+        "Define pasteurization in simple terms.",
+        "Give a brief explanation of pasteurization.",
+        "How would you describe pasteurization?"
+      ]
+    },
+    {
+      "id": "germ-theory",
+      "seed": "What is the germ theory of disease?",
+      "variants": [
+        "Can you explain the germ theory of disease?",
+        "Define the germ theory of disease in simple terms.",
+        "Give a brief explanation of the germ theory of disease.",
+        "How would you describe the germ theory of disease?"
+      ]
+    },
+    {
+      "id": "big-bang",
+      "seed": "What is the Big Bang theory?",
+      "variants": [
+        "Can you explain the Big Bang theory?",
+        "Define the Big Bang theory in simple terms.",
+        "Give a brief explanation of the Big Bang theory.",
+        "How would you describe the Big Bang theory?"
+      ]
+    },
+    {
+      "id": "milky-way",
+      "seed": "What is the Milky Way galaxy?",
+      "variants": [
+        "Can you explain the Milky Way galaxy?",
+        "Define the Milky Way galaxy in simple terms.",
+        "Give a brief explanation of the Milky Way galaxy.",
+        "How would you describe the Milky Way galaxy?"
+      ]
+    },
+    {
+      "id": "supernova",
+      "seed": "What is a supernova?",
+      "variants": [
+        "Can you explain a supernova?",
+        "Define a supernova in simple terms.",
+        "Give a brief explanation of a supernova.",
+        "How would you describe a supernova?"
+      ]
+    },
+    {
+      "id": "neutron-star",
+      "seed": "What is a neutron star?",
+      "variants": [
+        "Can you explain a neutron star?",
+        "Define a neutron star in simple terms.",
+        "Give a brief explanation of a neutron star.",
+        "How would you describe a neutron star?"
+      ]
+    },
+    {
+      "id": "exoplanet",
+      "seed": "What is an exoplanet?",
+      "variants": [
+        "Can you explain an exoplanet?",
+        "Define an exoplanet in simple terms.",
+        "Give a brief explanation of an exoplanet.",
+        "How would you describe an exoplanet?"
+      ]
+    },
+    {
+      "id": "tidal-locking",
+      "seed": "What is tidal locking?",
+      "variants": [
+        "Can you explain tidal locking?",
+        "Define tidal locking in simple terms.",
+        "Give a brief explanation of tidal locking.",
+        "How would you describe tidal locking?"
+      ]
+    },
+    {
+      "id": "seasons-earth",
+      "seed": "What is the reason Earth has seasons?",
+      "variants": [
+        "Explain why Earth has seasons.",
+        "Can you describe why Earth has seasons?",
+        "What causes Earth has seasons?",
+        "Give a short answer for why Earth has seasons."
+      ]
+    },
+    {
+      "id": "eclipse-solar",
+      "seed": "What is a solar eclipse?",
+      "variants": [
+        "Can you explain a solar eclipse?",
+        "Define a solar eclipse in simple terms.",
+        "Give a brief explanation of a solar eclipse.",
+        "How would you describe a solar eclipse?"
+      ]
+    },
+    {
+      "id": "eclipse-lunar",
+      "seed": "What is a lunar eclipse?",
+      "variants": [
+        "Can you explain a lunar eclipse?",
+        "Define a lunar eclipse in simple terms.",
+        "Give a brief explanation of a lunar eclipse.",
+        "How would you describe a lunar eclipse?"
+      ]
+    },
+    {
+      "id": "aurora",
+      "seed": "What is the aurora borealis?",
+      "variants": [
+        "Can you explain the aurora borealis?",
+        "Define the aurora borealis in simple terms.",
+        "Give a brief explanation of the aurora borealis.",
+        "How would you describe the aurora borealis?"
+      ]
+    },
+    {
+      "id": "jet-stream",
+      "seed": "What is the jet stream?",
+      "variants": [
+        "Can you explain the jet stream?",
+        "Define the jet stream in simple terms.",
+        "Give a brief explanation of the jet stream.",
+        "How would you describe the jet stream?"
+      ]
+    },
+    {
+      "id": "coriolis",
+      "seed": "What is the Coriolis effect?",
+      "variants": [
+        "Can you explain the Coriolis effect?",
+        "Define the Coriolis effect in simple terms.",
+        "Give a brief explanation of the Coriolis effect.",
+        "How would you describe the Coriolis effect?"
+      ]
+    },
+    {
+      "id": "humidity",
+      "seed": "What is humidity?",
+      "variants": [
+        "Can you explain humidity?",
+        "Define humidity in simple terms.",
+        "Give a brief explanation of humidity.",
+        "How would you describe humidity?"
+      ]
+    },
+    {
+      "id": "dew-point",
+      "seed": "What is dew point?",
+      "variants": [
+        "Can you explain dew point?",
+        "Define dew point in simple terms.",
+        "Give a brief explanation of dew point.",
+        "How would you describe dew point?"
+      ]
+    },
+    {
+      "id": "barometer",
+      "seed": "What is a barometer?",
+      "variants": [
+        "Can you explain a barometer?",
+        "Define a barometer in simple terms.",
+        "Give a brief explanation of a barometer.",
+        "How would you describe a barometer?"
+      ]
+    },
+    {
+      "id": "quadratic-formula",
+      "seed": "What is the quadratic formula?",
+      "variants": [
+        "Can you explain the quadratic formula?",
+        "Define the quadratic formula in simple terms.",
+        "Give a brief explanation of the quadratic formula.",
+        "How would you describe the quadratic formula?"
+      ]
+    },
+    {
+      "id": "derivative",
+      "seed": "What is a derivative in calculus?",
+      "variants": [
+        "Can you explain a derivative in calculus?",
+        "Define a derivative in calculus in simple terms.",
+        "Give a brief explanation of a derivative in calculus.",
+        "How would you describe a derivative in calculus?"
+      ]
+    },
+    {
+      "id": "integral",
+      "seed": "What is an integral in calculus?",
+      "variants": [
+        "Can you explain an integral in calculus?",
+        "Define an integral in calculus in simple terms.",
+        "Give a brief explanation of an integral in calculus.",
+        "How would you describe an integral in calculus?"
+      ]
+    },
+    {
+      "id": "limit-calculus",
+      "seed": "What is a limit in calculus?",
+      "variants": [
+        "Can you explain a limit in calculus?",
+        "Define a limit in calculus in simple terms.",
+        "Give a brief explanation of a limit in calculus.",
+        "How would you describe a limit in calculus?"
+      ]
+    },
+    {
+      "id": "vector",
+      "seed": "What is a vector in mathematics?",
+      "variants": [
+        "Can you explain a vector in mathematics?",
+        "Define a vector in mathematics in simple terms.",
+        "Give a brief explanation of a vector in mathematics.",
+        "How would you describe a vector in mathematics?"
+      ]
+    },
+    {
+      "id": "scalar",
+      "seed": "What is a scalar quantity?",
+      "variants": [
+        "Can you explain a scalar quantity?",
+        "Define a scalar quantity in simple terms.",
+        "Give a brief explanation of a scalar quantity.",
+        "How would you describe a scalar quantity?"
+      ]
+    },
+    {
+      "id": "eigenvalue",
+      "seed": "What is an eigenvalue?",
+      "variants": [
+        "Can you explain an eigenvalue?",
+        "Define an eigenvalue in simple terms.",
+        "Give a brief explanation of an eigenvalue.",
+        "How would you describe an eigenvalue?"
+      ]
+    },
+    {
+      "id": "standard-deviation",
+      "seed": "What is standard deviation?",
+      "variants": [
+        "Can you explain standard deviation?",
+        "Define standard deviation in simple terms.",
+        "Give a brief explanation of standard deviation.",
+        "How would you describe standard deviation?"
+      ]
+    },
+    {
+      "id": "normal-distribution",
+      "seed": "What is the normal distribution?",
+      "variants": [
+        "Can you explain the normal distribution?",
+        "Define the normal distribution in simple terms.",
+        "Give a brief explanation of the normal distribution.",
+        "How would you describe the normal distribution?"
+      ]
+    },
+    {
+      "id": "bayes-theorem",
+      "seed": "What is Bayes' theorem?",
+      "variants": [
+        "Can you explain Bayes' theorem?",
+        "Define Bayes' theorem in simple terms.",
+        "Give a brief explanation of Bayes' theorem.",
+        "How would you describe Bayes' theorem?"
+      ]
+    },
+    {
+      "id": "linear-regression",
+      "seed": "What is linear regression?",
+      "variants": [
+        "Can you explain linear regression?",
+        "Define linear regression in simple terms.",
+        "Give a brief explanation of linear regression.",
+        "How would you describe linear regression?"
+      ]
+    },
+    {
+      "id": "correlation",
+      "seed": "What is correlation in statistics?",
+      "variants": [
+        "Can you explain correlation in statistics?",
+        "Define correlation in statistics in simple terms.",
+        "Give a brief explanation of correlation in statistics.",
+        "How would you describe correlation in statistics?"
+      ]
+    },
+    {
+      "id": "set-union",
+      "seed": "What is set union in mathematics?",
+      "variants": [
+        "Can you explain set union in mathematics?",
+        "Define set union in mathematics in simple terms.",
+        "Give a brief explanation of set union in mathematics.",
+        "How would you describe set union in mathematics?"
+      ]
+    },
+    {
+      "id": "cartesian-plane",
+      "seed": "What is the Cartesian coordinate plane?",
+      "variants": [
+        "Can you explain the Cartesian coordinate plane?",
+        "Define the Cartesian coordinate plane in simple terms.",
+        "Give a brief explanation of the Cartesian coordinate plane.",
+        "How would you describe the Cartesian coordinate plane?"
+      ]
+    },
+    {
+      "id": "slope-line",
+      "seed": "What is the slope of a line?",
+      "variants": [
+        "Can you explain the slope of a line?",
+        "Define the slope of a line in simple terms.",
+        "Give a brief explanation of the slope of a line.",
+        "How would you describe the slope of a line?"
+      ]
+    },
+    {
+      "id": "pythagorean-triple",
+      "seed": "What is a Pythagorean triple?",
+      "variants": [
+        "Can you explain a Pythagorean triple?",
+        "Define a Pythagorean triple in simple terms.",
+        "Give a brief explanation of a Pythagorean triple.",
+        "How would you describe a Pythagorean triple?"
+      ]
+    },
+    {
+      "id": "factorial",
+      "seed": "What is a factorial?",
+      "variants": [
+        "Can you explain a factorial?",
+        "Define a factorial in simple terms.",
+        "Give a brief explanation of a factorial.",
+        "How would you describe a factorial?"
+      ]
+    },
+    {
+      "id": "exponential-growth",
+      "seed": "What is exponential growth?",
+      "variants": [
+        "Can you explain exponential growth?",
+        "Define exponential growth in simple terms.",
+        "Give a brief explanation of exponential growth.",
+        "How would you describe exponential growth?"
+      ]
+    },
+    {
+      "id": "geometric-mean",
+      "seed": "What is the geometric mean?",
+      "variants": [
+        "Can you explain the geometric mean?",
+        "Define the geometric mean in simple terms.",
+        "Give a brief explanation of the geometric mean.",
+        "How would you describe the geometric mean?"
+      ]
+    },
+    {
+      "id": "imaginary-number",
+      "seed": "What is an imaginary number?",
+      "variants": [
+        "Can you explain an imaginary number?",
+        "Define an imaginary number in simple terms.",
+        "Give a brief explanation of an imaginary number.",
+        "How would you describe an imaginary number?"
+      ]
+    },
+    {
+      "id": "linked-list",
+      "seed": "What is a linked list?",
+      "variants": [
+        "Can you explain a linked list?",
+        "Define a linked list in simple terms.",
+        "Give a brief explanation of a linked list.",
+        "How would you describe a linked list?"
+      ]
+    },
+    {
+      "id": "binary-tree",
+      "seed": "What is a binary tree?",
+      "variants": [
+        "Can you explain a binary tree?",
+        "Define a binary tree in simple terms.",
+        "Give a brief explanation of a binary tree.",
+        "How would you describe a binary tree?"
+      ]
+    },
+    {
+      "id": "avl-tree",
+      "seed": "What is an AVL tree?",
+      "variants": [
+        "Can you explain an AVL tree?",
+        "Define an AVL tree in simple terms.",
+        "Give a brief explanation of an AVL tree.",
+        "How would you describe an AVL tree?"
+      ]
+    },
+    {
+      "id": "bfs",
+      "seed": "What is breadth-first search?",
+      "variants": [
+        "Can you explain breadth-first search?",
+        "Define breadth-first search in simple terms.",
+        "Give a brief explanation of breadth-first search.",
+        "How would you describe breadth-first search?"
+      ]
+    },
+    {
+      "id": "dfs",
+      "seed": "What is depth-first search?",
+      "variants": [
+        "Can you explain depth-first search?",
+        "Define depth-first search in simple terms.",
+        "Give a brief explanation of depth-first search.",
+        "How would you describe depth-first search?"
+      ]
+    },
+    {
+      "id": "dijkstra",
+      "seed": "What is Dijkstra's algorithm?",
+      "variants": [
+        "Can you explain Dijkstra's algorithm?",
+        "Define Dijkstra's algorithm in simple terms.",
+        "Give a brief explanation of Dijkstra's algorithm.",
+        "How would you describe Dijkstra's algorithm?"
+      ]
+    },
+    {
+      "id": "dynamic-programming",
+      "seed": "What is dynamic programming?",
+      "variants": [
+        "Can you explain dynamic programming?",
+        "Define dynamic programming in simple terms.",
+        "Give a brief explanation of dynamic programming.",
+        "How would you describe dynamic programming?"
+      ]
+    },
+    {
+      "id": "recursion",
+      "seed": "What is recursion in programming?",
+      "variants": [
+        "Can you explain recursion in programming?",
+        "Define recursion in programming in simple terms.",
+        "Give a brief explanation of recursion in programming.",
+        "How would you describe recursion in programming?"
+      ]
+    },
+    {
+      "id": "memoization",
+      "seed": "What is memoization?",
+      "variants": [
+        "Can you explain memoization?",
+        "Define memoization in simple terms.",
+        "Give a brief explanation of memoization.",
+        "How would you describe memoization?"
+      ]
+    },
+    {
+      "id": "garbage-collection",
+      "seed": "What is garbage collection?",
+      "variants": [
+        "Can you explain garbage collection?",
+        "Define garbage collection in simple terms.",
+        "Give a brief explanation of garbage collection.",
+        "How would you describe garbage collection?"
+      ]
+    },
+    {
+      "id": "mutex",
+      "seed": "What is a mutex?",
+      "variants": [
+        "Can you explain a mutex?",
+        "Define a mutex in simple terms.",
+        "Give a brief explanation of a mutex.",
+        "How would you describe a mutex?"
+      ]
+    },
+    {
+      "id": "semaphore",
+      "seed": "What is a semaphore?",
+      "variants": [
+        "Can you explain a semaphore?",
+        "Define a semaphore in simple terms.",
+        "Give a brief explanation of a semaphore.",
+        "How would you describe a semaphore?"
+      ]
+    },
+    {
+      "id": "deadlock",
+      "seed": "What is a deadlock in concurrent systems?",
+      "variants": [
+        "Can you explain a deadlock in concurrent systems?",
+        "Define a deadlock in concurrent systems in simple terms.",
+        "Give a brief explanation of a deadlock in concurrent systems.",
+        "How would you describe a deadlock in concurrent systems?"
+      ]
+    },
+    {
+      "id": "race-condition",
+      "seed": "What is a race condition?",
+      "variants": [
+        "Can you explain a race condition?",
+        "Define a race condition in simple terms.",
+        "Give a brief explanation of a race condition.",
+        "How would you describe a race condition?"
+      ]
+    },
+    {
+      "id": "cap-theorem",
+      "seed": "What is the CAP theorem?",
+      "variants": [
+        "Can you explain the CAP theorem?",
+        "Define the CAP theorem in simple terms.",
+        "Give a brief explanation of the CAP theorem.",
+        "How would you describe the CAP theorem?"
+      ]
+    },
+    {
+      "id": "acid-db",
+      "seed": "What is ACID properties in databases?",
+      "variants": [
+        "Can you explain ACID properties in databases?",
+        "Define ACID properties in databases in simple terms.",
+        "Give a brief explanation of ACID properties in databases.",
+        "How would you describe ACID properties in databases?"
+      ]
+    },
+    {
+      "id": "normalization-db",
+      "seed": "What is database normalization?",
+      "variants": [
+        "Can you explain database normalization?",
+        "Define database normalization in simple terms.",
+        "Give a brief explanation of database normalization.",
+        "How would you describe database normalization?"
+      ]
+    },
+    {
+      "id": "sql-join",
+      "seed": "What is an SQL JOIN?",
+      "variants": [
+        "Can you explain an SQL JOIN?",
+        "Define an SQL JOIN in simple terms.",
+        "Give a brief explanation of an SQL JOIN.",
+        "How would you describe an SQL JOIN?"
+      ]
+    },
+    {
+      "id": "nosql",
+      "seed": "What is a NoSQL database?",
+      "variants": [
+        "Can you explain a NoSQL database?",
+        "Define a NoSQL database in simple terms.",
+        "Give a brief explanation of a NoSQL database.",
+        "How would you describe a NoSQL database?"
+      ]
+    },
+    {
+      "id": "microservices",
+      "seed": "What is microservices architecture?",
+      "variants": [
+        "Can you explain microservices architecture?",
+        "Define microservices architecture in simple terms.",
+        "Give a brief explanation of microservices architecture.",
+        "How would you describe microservices architecture?"
+      ]
+    },
+    {
+      "id": "load-balancer",
+      "seed": "What is a load balancer?",
+      "variants": [
+        "Can you explain a load balancer?",
+        "Define a load balancer in simple terms.",
+        "Give a brief explanation of a load balancer.",
+        "How would you describe a load balancer?"
+      ]
+    },
+    {
+      "id": "cdn",
+      "seed": "What is a content delivery network?",
+      "variants": [
+        "Can you explain a content delivery network?",
+        "Define a content delivery network in simple terms.",
+        "Give a brief explanation of a content delivery network.",
+        "How would you describe a content delivery network?"
+      ]
+    },
+    {
+      "id": "dns",
+      "seed": "What is the Domain Name System?",
+      "variants": [
+        "Can you explain the Domain Name System?",
+        "Define the Domain Name System in simple terms.",
+        "Give a brief explanation of the Domain Name System.",
+        "How would you describe the Domain Name System?"
+      ]
+    },
+    {
+      "id": "tcp-ip",
+      "seed": "What is TCP/IP?",
+      "variants": [
+        "Can you explain TCP/IP?",
+        "Define TCP/IP in simple terms.",
+        "Give a brief explanation of TCP/IP.",
+        "How would you describe TCP/IP?"
+      ]
+    },
+    {
+      "id": "udp",
+      "seed": "What is UDP?",
+      "variants": [
+        "Can you explain UDP?",
+        "Define UDP in simple terms.",
+        "Give a brief explanation of UDP.",
+        "How would you describe UDP?"
+      ]
+    },
+    {
+      "id": "tls",
+      "seed": "What is TLS encryption?",
+      "variants": [
+        "Can you explain TLS encryption?",
+        "Define TLS encryption in simple terms.",
+        "Give a brief explanation of TLS encryption.",
+        "How would you describe TLS encryption?"
+      ]
+    },
+    {
+      "id": "oauth",
+      "seed": "What is OAuth?",
+      "variants": [
+        "Can you explain OAuth?",
+        "Define OAuth in simple terms.",
+        "Give a brief explanation of OAuth.",
+        "How would you describe OAuth?"
+      ]
+    },
+    {
+      "id": "jwt",
+      "seed": "What is a JWT?",
+      "variants": [
+        "Can you explain a JWT?",
+        "Define a JWT in simple terms.",
+        "Give a brief explanation of a JWT.",
+        "How would you describe a JWT?"
+      ]
+    },
+    {
+      "id": "docker",
+      "seed": "What is Docker containers?",
+      "variants": [
+        "Can you explain Docker containers?",
+        "Define Docker containers in simple terms.",
+        "Give a brief explanation of Docker containers.",
+        "How would you describe Docker containers?"
+      ]
+    },
+    {
+      "id": "kubernetes",
+      "seed": "What is Kubernetes?",
+      "variants": [
+        "Can you explain Kubernetes?",
+        "Define Kubernetes in simple terms.",
+        "Give a brief explanation of Kubernetes.",
+        "How would you describe Kubernetes?"
+      ]
+    },
+    {
+      "id": "ci-cd",
+      "seed": "What is CI/CD pipelines?",
+      "variants": [
+        "Can you explain CI/CD pipelines?",
+        "Define CI/CD pipelines in simple terms.",
+        "Give a brief explanation of CI/CD pipelines.",
+        "How would you describe CI/CD pipelines?"
+      ]
+    },
+    {
+      "id": "git-rebase",
+      "seed": "What is git rebase?",
+      "variants": [
+        "Can you explain git rebase?",
+        "Define git rebase in simple terms.",
+        "Give a brief explanation of git rebase.",
+        "How would you describe git rebase?"
+      ]
+    },
+    {
+      "id": "unit-test",
+      "seed": "What is a unit test?",
+      "variants": [
+        "Can you explain a unit test?",
+        "Define a unit test in simple terms.",
+        "Give a brief explanation of a unit test.",
+        "How would you describe a unit test?"
+      ]
+    },
+    {
+      "id": "integration-test",
+      "seed": "What is an integration test?",
+      "variants": [
+        "Can you explain an integration test?",
+        "Define an integration test in simple terms.",
+        "Give a brief explanation of an integration test.",
+        "How would you describe an integration test?"
+      ]
+    },
+    {
+      "id": "big-o",
+      "seed": "What is Big O notation?",
+      "variants": [
+        "Can you explain Big O notation?",
+        "Define Big O notation in simple terms.",
+        "Give a brief explanation of Big O notation.",
+        "How would you describe Big O notation?"
+      ]
+    },
+    {
+      "id": "hash-collision",
+      "seed": "What is a hash collision?",
+      "variants": [
+        "Can you explain a hash collision?",
+        "Define a hash collision in simple terms.",
+        "Give a brief explanation of a hash collision.",
+        "How would you describe a hash collision?"
+      ]
+    },
+    {
+      "id": "bloom-filter",
+      "seed": "What is a Bloom filter?",
+      "variants": [
+        "Can you explain a Bloom filter?",
+        "Define a Bloom filter in simple terms.",
+        "Give a brief explanation of a Bloom filter.",
+        "How would you describe a Bloom filter?"
+      ]
+    },
+    {
+      "id": "lru-cache",
+      "seed": "What is an LRU cache?",
+      "variants": [
+        "Can you explain an LRU cache?",
+        "Define an LRU cache in simple terms.",
+        "Give a brief explanation of an LRU cache.",
+        "How would you describe an LRU cache?"
+      ]
+    },
+    {
+      "id": "mapreduce",
+      "seed": "What is MapReduce?",
+      "variants": [
+        "Can you explain MapReduce?",
+        "Define MapReduce in simple terms.",
+        "Give a brief explanation of MapReduce.",
+        "How would you describe MapReduce?"
+      ]
+    },
+    {
+      "id": "neural-network",
+      "seed": "What is a neural network?",
+      "variants": [
+        "Can you explain a neural network?",
+        "Define a neural network in simple terms.",
+        "Give a brief explanation of a neural network.",
+        "How would you describe a neural network?"
+      ]
+    },
+    {
+      "id": "backpropagation",
+      "seed": "What is backpropagation?",
+      "variants": [
+        "Can you explain backpropagation?",
+        "Define backpropagation in simple terms.",
+        "Give a brief explanation of backpropagation.",
+        "How would you describe backpropagation?"
+      ]
+    },
+    {
+      "id": "overfitting",
+      "seed": "What is overfitting in machine learning?",
+      "variants": [
+        "Can you explain overfitting in machine learning?",
+        "Define overfitting in machine learning in simple terms.",
+        "Give a brief explanation of overfitting in machine learning.",
+        "How would you describe overfitting in machine learning?"
+      ]
+    },
+    {
+      "id": "gradient-descent",
+      "seed": "What is gradient descent?",
+      "variants": [
+        "Can you explain gradient descent?",
+        "Define gradient descent in simple terms.",
+        "Give a brief explanation of gradient descent.",
+        "How would you describe gradient descent?"
+      ]
+    },
+    {
+      "id": "transformer-ml",
+      "seed": "What is the Transformer architecture in ML?",
+      "variants": [
+        "Can you explain the Transformer architecture in ML?",
+        "Define the Transformer architecture in ML in simple terms.",
+        "Give a brief explanation of the Transformer architecture in ML.",
+        "How would you describe the Transformer architecture in ML?"
+      ]
+    },
+    {
+      "id": "embedding-vector",
+      "seed": "What is a vector embedding?",
+      "variants": [
+        "Can you explain a vector embedding?",
+        "Define a vector embedding in simple terms.",
+        "Give a brief explanation of a vector embedding.",
+        "How would you describe a vector embedding?"
+      ]
+    },
+    {
+      "id": "rag",
+      "seed": "What is retrieval-augmented generation?",
+      "variants": [
+        "Can you explain retrieval-augmented generation?",
+        "Define retrieval-augmented generation in simple terms.",
+        "Give a brief explanation of retrieval-augmented generation.",
+        "How would you describe retrieval-augmented generation?"
+      ]
+    },
+    {
+      "id": "prompt-engineering",
+      "seed": "What is prompt engineering?",
+      "variants": [
+        "Can you explain prompt engineering?",
+        "Define prompt engineering in simple terms.",
+        "Give a brief explanation of prompt engineering.",
+        "How would you describe prompt engineering?"
+      ]
+    },
+    {
+      "id": "french-revolution",
+      "seed": "What is the French Revolution?",
+      "variants": [
+        "Can you explain the French Revolution?",
+        "Define the French Revolution in simple terms.",
+        "Give a brief explanation of the French Revolution.",
+        "How would you describe the French Revolution?"
+      ]
+    },
+    {
+      "id": "american-revolution",
+      "seed": "What is the American Revolution?",
+      "variants": [
+        "Can you explain the American Revolution?",
+        "Define the American Revolution in simple terms.",
+        "Give a brief explanation of the American Revolution.",
+        "How would you describe the American Revolution?"
+      ]
+    },
+    {
+      "id": "roman-empire",
+      "seed": "What is the Roman Empire?",
+      "variants": [
+        "Can you explain the Roman Empire?",
+        "Define the Roman Empire in simple terms.",
+        "Give a brief explanation of the Roman Empire.",
+        "How would you describe the Roman Empire?"
+      ]
+    },
+    {
+      "id": "byzantine",
+      "seed": "What is the Byzantine Empire?",
+      "variants": [
+        "Can you explain the Byzantine Empire?",
+        "Define the Byzantine Empire in simple terms.",
+        "Give a brief explanation of the Byzantine Empire.",
+        "How would you describe the Byzantine Empire?"
+      ]
+    },
+    {
+      "id": "industrial-age",
+      "seed": "What is the Second Industrial Revolution?",
+      "variants": [
+        "Can you explain the Second Industrial Revolution?",
+        "Define the Second Industrial Revolution in simple terms.",
+        "Give a brief explanation of the Second Industrial Revolution.",
+        "How would you describe the Second Industrial Revolution?"
+      ]
+    },
+    {
+      "id": "printing-press",
+      "seed": "What is the printing press?",
+      "variants": [
+        "Can you explain the printing press?",
+        "Define the printing press in simple terms.",
+        "Give a brief explanation of the printing press.",
+        "How would you describe the printing press?"
+      ]
+    },
+    {
+      "id": "enlightenment",
+      "seed": "What is the Enlightenment?",
+      "variants": [
+        "Can you explain the Enlightenment?",
+        "Define the Enlightenment in simple terms.",
+        "Give a brief explanation of the Enlightenment.",
+        "How would you describe the Enlightenment?"
+      ]
+    },
+    {
+      "id": "suffrage",
+      "seed": "What is the women's suffrage movement?",
+      "variants": [
+        "Can you explain the women's suffrage movement?",
+        "Define the women's suffrage movement in simple terms.",
+        "Give a brief explanation of the women's suffrage movement.",
+        "How would you describe the women's suffrage movement?"
+      ]
+    },
+    {
+      "id": "civil-rights",
+      "seed": "What is the US civil rights movement?",
+      "variants": [
+        "Can you explain the US civil rights movement?",
+        "Define the US civil rights movement in simple terms.",
+        "Give a brief explanation of the US civil rights movement.",
+        "How would you describe the US civil rights movement?"
+      ]
+    },
+    {
+      "id": "berlin-wall",
+      "seed": "What is the fall of the Berlin Wall?",
+      "variants": [
+        "Can you explain the fall of the Berlin Wall?",
+        "Define the fall of the Berlin Wall in simple terms.",
+        "Give a brief explanation of the fall of the Berlin Wall.",
+        "How would you describe the fall of the Berlin Wall?"
+      ]
+    },
+    {
+      "id": "space-race",
+      "seed": "What is the Space Race?",
+      "variants": [
+        "Can you explain the Space Race?",
+        "Define the Space Race in simple terms.",
+        "Give a brief explanation of the Space Race.",
+        "How would you describe the Space Race?"
+      ]
+    },
+    {
+      "id": "manhattan-project",
+      "seed": "What is the Manhattan Project?",
+      "variants": [
+        "Can you explain the Manhattan Project?",
+        "Define the Manhattan Project in simple terms.",
+        "Give a brief explanation of the Manhattan Project.",
+        "How would you describe the Manhattan Project?"
+      ]
+    },
+    {
+      "id": "marshall-plan",
+      "seed": "What is the Marshall Plan?",
+      "variants": [
+        "Can you explain the Marshall Plan?",
+        "Define the Marshall Plan in simple terms.",
+        "Give a brief explanation of the Marshall Plan.",
+        "How would you describe the Marshall Plan?"
+      ]
+    },
+    {
+      "id": "league-nations",
+      "seed": "What is the League of Nations?",
+      "variants": [
+        "Can you explain the League of Nations?",
+        "Define the League of Nations in simple terms.",
+        "Give a brief explanation of the League of Nations.",
+        "How would you describe the League of Nations?"
+      ]
+    },
+    {
+      "id": "united-nations",
+      "seed": "What is the United Nations?",
+      "variants": [
+        "Can you explain the United Nations?",
+        "Define the United Nations in simple terms.",
+        "Give a brief explanation of the United Nations.",
+        "How would you describe the United Nations?"
+      ]
+    },
+    {
+      "id": "nato",
+      "seed": "What is NATO?",
+      "variants": [
+        "Can you explain NATO?",
+        "Define NATO in simple terms.",
+        "Give a brief explanation of NATO.",
+        "How would you describe NATO?"
+      ]
+    },
+    {
+      "id": "bretton-woods",
+      "seed": "What is the Bretton Woods system?",
+      "variants": [
+        "Can you explain the Bretton Woods system?",
+        "Define the Bretton Woods system in simple terms.",
+        "Give a brief explanation of the Bretton Woods system.",
+        "How would you describe the Bretton Woods system?"
+      ]
+    },
+    {
+      "id": "silk-road-trade",
+      "seed": "What is Silk Road trade routes?",
+      "variants": [
+        "Can you explain Silk Road trade routes?",
+        "Define Silk Road trade routes in simple terms.",
+        "Give a brief explanation of Silk Road trade routes.",
+        "How would you describe Silk Road trade routes?"
+      ]
+    },
+    {
+      "id": "columbus",
+      "seed": "What is Christopher Columbus?",
+      "variants": [
+        "Can you explain Christopher Columbus?",
+        "Define Christopher Columbus in simple terms.",
+        "Give a brief explanation of Christopher Columbus.",
+        "How would you describe Christopher Columbus?"
+      ]
+    },
+    {
+      "id": "magellan",
+      "seed": "What is Ferdinand Magellan?",
+      "variants": [
+        "Can you explain Ferdinand Magellan?",
+        "Define Ferdinand Magellan in simple terms.",
+        "Give a brief explanation of Ferdinand Magellan.",
+        "How would you describe Ferdinand Magellan?"
+      ]
+    },
+    {
+      "id": "cleopatra",
+      "seed": "What is Cleopatra?",
+      "variants": [
+        "Can you explain Cleopatra?",
+        "Define Cleopatra in simple terms.",
+        "Give a brief explanation of Cleopatra.",
+        "How would you describe Cleopatra?"
+      ]
+    },
+    {
+      "id": "julius-caesar",
+      "seed": "What is Julius Caesar?",
+      "variants": [
+        "Can you explain Julius Caesar?",
+        "Define Julius Caesar in simple terms.",
+        "Give a brief explanation of Julius Caesar.",
+        "How would you describe Julius Caesar?"
+      ]
+    },
+    {
+      "id": "alexander-great",
+      "seed": "What is Alexander the Great?",
+      "variants": [
+        "Can you explain Alexander the Great?",
+        "Define Alexander the Great in simple terms.",
+        "Give a brief explanation of Alexander the Great.",
+        "How would you describe Alexander the Great?"
+      ]
+    },
+    {
+      "id": "confucius",
+      "seed": "What is Confucius?",
+      "variants": [
+        "Can you explain Confucius?",
+        "Define Confucius in simple terms.",
+        "Give a brief explanation of Confucius.",
+        "How would you describe Confucius?"
+      ]
+    },
+    {
+      "id": "socrates",
+      "seed": "What is Socrates?",
+      "variants": [
+        "Can you explain Socrates?",
+        "Define Socrates in simple terms.",
+        "Give a brief explanation of Socrates.",
+        "How would you describe Socrates?"
+      ]
+    },
+    {
+      "id": "aristotle",
+      "seed": "What is Aristotle?",
+      "variants": [
+        "Can you explain Aristotle?",
+        "Define Aristotle in simple terms.",
+        "Give a brief explanation of Aristotle.",
+        "How would you describe Aristotle?"
+      ]
+    },
+    {
+      "id": "plato",
+      "seed": "What is Plato?",
+      "variants": [
+        "Can you explain Plato?",
+        "Define Plato in simple terms.",
+        "Give a brief explanation of Plato.",
+        "How would you describe Plato?"
+      ]
+    },
+    {
+      "id": "galileo",
+      "seed": "What is Galileo Galilei?",
+      "variants": [
+        "Can you explain Galileo Galilei?",
+        "Define Galileo Galilei in simple terms.",
+        "Give a brief explanation of Galileo Galilei.",
+        "How would you describe Galileo Galilei?"
+      ]
+    },
+    {
+      "id": "darwin",
+      "seed": "What is Charles Darwin?",
+      "variants": [
+        "Can you explain Charles Darwin?",
+        "Define Charles Darwin in simple terms.",
+        "Give a brief explanation of Charles Darwin.",
+        "How would you describe Charles Darwin?"
+      ]
+    },
+    {
+      "id": "curie",
+      "seed": "What is Marie Curie?",
+      "variants": [
+        "Can you explain Marie Curie?",
+        "Define Marie Curie in simple terms.",
+        "Give a brief explanation of Marie Curie.",
+        "How would you describe Marie Curie?"
+      ]
+    },
+    {
+      "id": "tesla",
+      "seed": "What is Nikola Tesla?",
+      "variants": [
+        "Can you explain Nikola Tesla?",
+        "Define Nikola Tesla in simple terms.",
+        "Give a brief explanation of Nikola Tesla.",
+        "How would you describe Nikola Tesla?"
+      ]
+    },
+    {
+      "id": "edison",
+      "seed": "What is Thomas Edison?",
+      "variants": [
+        "Can you explain Thomas Edison?",
+        "Define Thomas Edison in simple terms.",
+        "Give a brief explanation of Thomas Edison.",
+        "How would you describe Thomas Edison?"
+      ]
+    },
+    {
+      "id": "turing",
+      "seed": "What is Alan Turing?",
+      "variants": [
+        "Can you explain Alan Turing?",
+        "Define Alan Turing in simple terms.",
+        "Give a brief explanation of Alan Turing.",
+        "How would you describe Alan Turing?"
+      ]
+    },
+    {
+      "id": "ada-lovelace",
+      "seed": "What is Ada Lovelace?",
+      "variants": [
+        "Can you explain Ada Lovelace?",
+        "Define Ada Lovelace in simple terms.",
+        "Give a brief explanation of Ada Lovelace.",
+        "How would you describe Ada Lovelace?"
+      ]
+    },
+    {
+      "id": "opportunity-cost",
+      "seed": "What is opportunity cost?",
+      "variants": [
+        "Can you explain opportunity cost?",
+        "Define opportunity cost in simple terms.",
+        "Give a brief explanation of opportunity cost.",
+        "How would you describe opportunity cost?"
+      ]
+    },
+    {
+      "id": "comparative-advantage",
+      "seed": "What is comparative advantage?",
+      "variants": [
+        "Can you explain comparative advantage?",
+        "Define comparative advantage in simple terms.",
+        "Give a brief explanation of comparative advantage.",
+        "How would you describe comparative advantage?"
+      ]
+    },
+    {
+      "id": "elasticity-demand",
+      "seed": "What is price elasticity of demand?",
+      "variants": [
+        "Can you explain price elasticity of demand?",
+        "Define price elasticity of demand in simple terms.",
+        "Give a brief explanation of price elasticity of demand.",
+        "How would you describe price elasticity of demand?"
+      ]
+    },
+    {
+      "id": "monopoly",
+      "seed": "What is a monopoly?",
+      "variants": [
+        "Can you explain a monopoly?",
+        "Define a monopoly in simple terms.",
+        "Give a brief explanation of a monopoly.",
+        "How would you describe a monopoly?"
+      ]
+    },
+    {
+      "id": "oligopoly",
+      "seed": "What is an oligopoly?",
+      "variants": [
+        "Can you explain an oligopoly?",
+        "Define an oligopoly in simple terms.",
+        "Give a brief explanation of an oligopoly.",
+        "How would you describe an oligopoly?"
+      ]
+    },
+    {
+      "id": "fiscal-policy",
+      "seed": "What is fiscal policy?",
+      "variants": [
+        "Can you explain fiscal policy?",
+        "Define fiscal policy in simple terms.",
+        "Give a brief explanation of fiscal policy.",
+        "How would you describe fiscal policy?"
+      ]
+    },
+    {
+      "id": "monetary-policy",
+      "seed": "What is monetary policy?",
+      "variants": [
+        "Can you explain monetary policy?",
+        "Define monetary policy in simple terms.",
+        "Give a brief explanation of monetary policy.",
+        "How would you describe monetary policy?"
+      ]
+    },
+    {
+      "id": "central-bank",
+      "seed": "What is a central bank?",
+      "variants": [
+        "Can you explain a central bank?",
+        "Define a central bank in simple terms.",
+        "Give a brief explanation of a central bank.",
+        "How would you describe a central bank?"
+      ]
+    },
+    {
+      "id": "hedge-fund",
+      "seed": "What is a hedge fund?",
+      "variants": [
+        "Can you explain a hedge fund?",
+        "Define a hedge fund in simple terms.",
+        "Give a brief explanation of a hedge fund.",
+        "How would you describe a hedge fund?"
+      ]
+    },
+    {
+      "id": "etf",
+      "seed": "What is an ETF?",
+      "variants": [
+        "Can you explain an ETF?",
+        "Define an ETF in simple terms.",
+        "Give a brief explanation of an ETF.",
+        "How would you describe an ETF?"
+      ]
+    },
+    {
+      "id": "dividend",
+      "seed": "What is a stock dividend?",
+      "variants": [
+        "Can you explain a stock dividend?",
+        "Define a stock dividend in simple terms.",
+        "Give a brief explanation of a stock dividend.",
+        "How would you describe a stock dividend?"
+      ]
+    },
+    {
+      "id": "amortization",
+      "seed": "What is amortization?",
+      "variants": [
+        "Can you explain amortization?",
+        "Define amortization in simple terms.",
+        "Give a brief explanation of amortization.",
+        "How would you describe amortization?"
+      ]
+    },
+    {
+      "id": "depreciation",
+      "seed": "What is asset depreciation?",
+      "variants": [
+        "Can you explain asset depreciation?",
+        "Define asset depreciation in simple terms.",
+        "Give a brief explanation of asset depreciation.",
+        "How would you describe asset depreciation?"
+      ]
+    },
+    {
+      "id": "balance-sheet",
+      "seed": "What is a balance sheet?",
+      "variants": [
+        "Can you explain a balance sheet?",
+        "Define a balance sheet in simple terms.",
+        "Give a brief explanation of a balance sheet.",
+        "How would you describe a balance sheet?"
+      ]
+    }
+  ],
+  "cold_prompts": [
+    "What is the speed of sound in air at room temperature?",
+    "How does a rainbow form?",
+    "What is the difference between nuclear fission and fusion?",
+    "What is osmosis?",
+    "How does the greenhouse effect work?",
+    "What is an atom made of?",
+    "What is the difference between acids and bases?",
+    "How does a magnet work?",
+    "What is entropy in thermodynamics?",
+    "What causes tides on Earth?",
+    "What is object-oriented programming?",
+    "What is the difference between a stack and a queue in data structures?",
+    "What is a hash table?",
+    "Explain what a closure is in programming.",
+    "What is the difference between compiled and interpreted languages?",
+    "What is version control in software development?",
+    "What is a RESTful API?",
+    "What is the difference between synchronous and asynchronous programming?",
+    "What is a database index and why is it useful?",
+    "What was the Renaissance in European history?",
+    "What caused World War I?",
+    "Who was Leonardo da Vinci?",
+    "What was the Industrial Revolution?",
+    "What is the significance of the Magna Carta?",
+    "Who was Mahatma Gandhi?",
+    "What was the Cold War?",
+    "What is the significance of the Silk Road in history?",
+    "Who was Isaac Newton?",
+    "What is the Pythagorean theorem?",
+    "What is a prime number?",
+    "What is the difference between mean, median, and mode?",
+    "What is calculus used for?",
+    "What is the Fibonacci sequence?",
+    "What is pi and why is it important?",
+    "What is a matrix in mathematics?",
+    "What is probability in mathematics?",
+    "What is the difference between permutations and combinations?",
+    "What is a logarithm?",
+    "What is the role of the immune system?",
+    "What is a virus?",
+    "How does the human heart work?",
+    "What is natural selection in evolution?",
+    "What are stem cells?",
+    "What is the function of the liver?",
+    "How do vaccines work?",
+    "What is a chromosome?",
+    "What is the difference between aerobic and anaerobic respiration?",
+    "How does the human brain process information?",
+    "What is inflation in economics?",
+    "What is a stock market?",
+    "What is compound interest?",
+    "What is the law of supply and demand?",
+    "What is a recession?",
+    "What is GDP and what does it measure?",
+    "What is cryptocurrency?",
+    "What is a bond in finance?",
+    "What is the difference between stocks and bonds?",
+    "What is a mutual fund?",
+    "What is machine learning?",
+    "What is cloud computing?",
+    "How does the internet work?",
+    "What is blockchain technology?",
+    "What is artificial intelligence?",
+    "What is the difference between HTTP and HTTPS?",
+    "What is a VPN?",
+    "What is the difference between RAM and ROM?",
+    "How does GPS work?",
+    "What is quantum computing?",
+    "What is the water cycle?",
+    "What is the difference between weather and climate?",
+    "What is a volcano?",
+    "What is biodiversity?",
+    "What is the ozone layer?",
+    "What is a tsunami?",
+    "What is plate tectonics?",
+    "What is the largest ocean on Earth?",
+    "What is the Amazon rainforest?",
+    "What is the food chain in ecology?",
+    "How does sonar work?",
+    "What is the difference between longitude and latitude?",
+    "What is a black hole?",
+    "How does a combustion engine work?",
+    "What is the Doppler effect?",
+    "How does a laser work?",
+    "What is superconductivity?",
+    "What is dark matter?",
+    "What is dark energy?",
+    "How do solar panels convert sunlight into electricity?",
+    "What is the photoelectric effect?",
+    "What is Planck's constant?",
+    "What is the Heisenberg uncertainty principle?",
+    "What is Schr\u00f6dinger's cat thought experiment?",
+    "How does nuclear power generation work?",
+    "What is a neutrino?",
+    "What is antimatter?",
+    "What is the Higgs boson?",
+    "How does MRI imaging work?",
+    "What is ultrasound used for in medicine?",
+    "How does dialysis clean blood?",
+    "What is insulin and what does it do?",
+    "What causes diabetes?",
+    "What is hypertension?",
+    "How does cholesterol affect the body?",
+    "What is the difference between veins and arteries?",
+    "What is the role of the kidneys?",
+    "What is the function of the pancreas?",
+    "How do muscles contract?",
+    "What is ATP in cellular biology?",
+    "What is the Krebs cycle?",
+    "What is glycolysis?",
+    "What is apoptosis?",
+    "What is CRISPR gene editing?",
+    "What is epigenetics?",
+    "What is a plasmid?",
+    "What is horizontal gene transfer?",
+    "What is symbiotic mutualism?",
+    "What is parasitism in ecology?",
+    "What is carrying capacity in ecology?",
+    "What is keystone species?",
+    "What is an invasive species?",
+    "How do bees pollinate plants?",
+    "What is bioluminescence?",
+    "What is hibernation?",
+    "What is migration in animals?",
+    "What is camouflage in biology?",
+    "What is mimicry in animals?",
+    "What is the central limit theorem?",
+    "What is a confidence interval?",
+    "What is a p-value in statistics?",
+    "What is hypothesis testing?",
+    "What is ANOVA used for?",
+    "What is a chi-square test?",
+    "What is Poisson distribution?",
+    "What is binomial distribution?",
+    "What is Monte Carlo simulation?",
+    "What is linear algebra used for?",
+    "What is a determinant of a matrix?",
+    "What is matrix multiplication?",
+    "What is the inverse of a matrix?",
+    "What is a differential equation?",
+    "What is Fourier transform?",
+    "What is Laplace transform?",
+    "What is topology in mathematics?",
+    "What is graph theory?",
+    "What is combinatorics?",
+    "What is number theory?",
+    "What is modular arithmetic?",
+    "What is a complex number?",
+    "What is Euler's identity?",
+    "What is the golden ratio?",
+    "What is Pascal's triangle?",
+    "What is an API gateway?",
+    "What is event-driven architecture?",
+    "What is a message queue?",
+    "What is pub/sub messaging?",
+    "What is eventual consistency?",
+    "What is a distributed lock?",
+    "What is sharding in databases?",
+    "What is replication in databases?",
+    "What is a write-ahead log?",
+    "What is MVCC in databases?",
+    "What is a connection pool?",
+    "What is idempotency in APIs?",
+    "What is rate limiting?",
+    "What is circuit breaker pattern?",
+    "What is the saga pattern?",
+    "What is CQRS?",
+    "What is event sourcing?",
+    "What is a blue-green deployment?",
+    "What is canary deployment?",
+    "What is infrastructure as code?",
+    "What is Terraform used for?",
+    "What is Ansible used for?",
+    "What is a reverse proxy?",
+    "What is nginx commonly used for?",
+    "What is WebSocket communication?",
+    "What is gRPC?",
+    "What is GraphQL?",
+    "What is REST vs GraphQL?",
+    "What is CORS in web browsers?",
+    "What is XSS vulnerability?",
+    "What is SQL injection?",
+    "What is CSRF attack?",
+    "What is privilege escalation?",
+    "What is zero-trust security?",
+    "What is multi-factor authentication?",
+    "What is password hashing?",
+    "What is bcrypt used for?",
+    "What is a digital signature?",
+    "What is public-key cryptography?",
+    "What is symmetric encryption?",
+    "What is a certificate authority?",
+    "What is Let's Encrypt?",
+    "What is HTTP/2?",
+    "What is QUIC protocol?",
+    "What is IPv6?",
+    "What is NAT in networking?",
+    "What is a firewall?",
+    "What is a demilitarized zone in networking?",
+    "What is packet switching?",
+    "What is latency vs throughput?",
+    "What is jitter in networks?",
+    "What is bufferbloat?",
+    "What is a trie data structure?",
+    "What is a heap data structure?",
+    "What is a priority queue?",
+    "What is topological sort?",
+    "What is the traveling salesman problem?",
+    "What is NP-completeness?",
+    "What is a greedy algorithm?",
+    "What is divide and conquer?",
+    "What is backtracking?",
+    "What is branch and bound?",
+    "What is A* search algorithm?",
+    "What is simulated annealing?",
+    "What is genetic algorithm?",
+    "What is reinforcement learning?",
+    "What is supervised learning?",
+    "What is unsupervised learning?",
+    "What is transfer learning?",
+    "What is fine-tuning a model?",
+    "What is tokenization in NLP?",
+    "What is stemming vs lemmatization?",
+    "What is TF-IDF?",
+    "What is word2vec?",
+    "What is attention mechanism in neural nets?",
+    "What is a convolutional neural network?",
+    "What is an RNN?",
+    "What is LSTM?",
+    "What is dropout in neural networks?",
+    "What is batch normalization?",
+    "What is learning rate in ML?",
+    "What is cross-validation?",
+    "What is precision vs recall?",
+    "What is an F1 score?",
+    "What is ROC curve?",
+    "What is confusion matrix?",
+    "What is feature engineering?",
+    "What is dimensionality reduction?",
+    "What is PCA?",
+    "What is t-SNE?",
+    "What is k-means clustering?",
+    "What is hierarchical clustering?",
+    "What is DBSCAN?",
+    "What is a decision tree?",
+    "What is a random forest?",
+    "What is gradient boosting?",
+    "What is XGBoost?",
+    "What is SVM?",
+    "What is logistic regression?",
+    "What is softmax function?",
+    "What is ReLU activation?",
+    "What is vanishing gradient problem?",
+    "What was the Treaty of Versailles?",
+    "What was the Cuban Missile Crisis?",
+    "What was the Great Depression?",
+    "What caused the fall of the Western Roman Empire?",
+    "What was the Black Death?",
+    "What was the Columbian Exchange?",
+    "What was the Meiji Restoration?",
+    "What was apartheid in South Africa?",
+    "What was the Haitian Revolution?",
+    "What was the Opium Wars?",
+    "What was the Scramble for Africa?",
+    "What was the Warsaw Pact?",
+    "What was glasnost?",
+    "What was perestroika?",
+    "Who was Winston Churchill?",
+    "Who was Nelson Mandela?",
+    "Who was Rosa Parks?",
+    "Who was Harriet Tubman?",
+    "Who was Sim\u00f3n Bol\u00edvar?",
+    "Who was Genghis Khan?",
+    "Who was Joan of Arc?",
+    "Who was Florence Nightingale?",
+    "Who was Hypatia?",
+    "Who was Ibn Sina?",
+    "Who was Al-Khwarizmi?",
+    "What is the Rosetta Stone?",
+    "What is the Dead Sea Scrolls?",
+    "What is Machu Picchu?",
+    "What is Angkor Wat?",
+    "What is the Taj Mahal?",
+    "What is the Great Wall of China?",
+    "What is Petra in Jordan?",
+    "What is Stonehenge?",
+    "What is the Parthenon?",
+    "What is the Colosseum?",
+    "What is quantitative easing?",
+    "What is stagflation?",
+    "What is purchasing power parity?",
+    "What is a trade deficit?",
+    "What is a tariff?",
+    "What is a subsidy?",
+    "What is dumping in international trade?",
+    "What is a free trade agreement?",
+    "What is the World Bank?",
+    "What is the IMF?",
+    "What is a credit default swap?",
+    "What is leverage in finance?",
+    "What is short selling?",
+    "What is a margin call?",
+    "What is liquidity in markets?",
+    "What is market capitalization?",
+    "What is an IPO?",
+    "What is a SPACs?",
+    "What is venture capital?",
+    "What is private equity?",
+    "What is bootstrapping a startup?",
+    "What is product-market fit?",
+    "What is a business moat?",
+    "What is network effects?",
+    "What is economies of scale?",
+    "What is a SWOT analysis?",
+    "What is OKRs?",
+    "What is agile methodology?",
+    "What is Scrum?",
+    "What is a kanban board?",
+    "What is technical debt?",
+    "What is a minimum viable product?",
+    "What is the Ring of Fire?",
+    "What is a caldera?",
+    "What is a geyser?",
+    "What is a fjord?",
+    "What is an atoll?",
+    "What is a delta landform?",
+    "What is a peninsula?",
+    "What is an archipelago?",
+    "What is the continental divide?",
+    "What is the Mariana Trench?",
+    "What is Mount Everest?",
+    "What is the Sahara Desert?",
+    "What is Antarctica?",
+    "What is the Arctic Circle?",
+    "What is the International Date Line?",
+    "What is UTC time?",
+    "What is a time zone?",
+    "What is Daylight Saving Time?",
+    "What is the magnetic north pole?",
+    "What is true north vs magnetic north?",
+    "How do earthquakes get measured on the Richter scale?",
+    "What is the Mercalli intensity scale?",
+    "What is a tsunami warning system?",
+    "What is El Ni\u00f1o?",
+    "What is La Ni\u00f1a?",
+    "What is the monsoon?",
+    "What is a hurricane?",
+    "What is a tornado?",
+    "What is a blizzard?",
+    "What is a derecho?",
+    "What is acid rain?",
+    "What is smog?",
+    "What is particulate matter pollution?",
+    "What is carbon sequestration?",
+    "What is reforestation?",
+    "What is sustainable agriculture?",
+    "What is aquaponics?",
+    "What is hydroponics?",
+    "What is drip irrigation?",
+    "What is crop rotation?",
+    "How does a refrigerator keep food cold?",
+    "How does an air conditioner work?",
+    "How does a microwave oven heat food?",
+    "How does Wi-Fi transmit data?",
+    "How does Bluetooth pairing work?",
+    "How does a touchscreen detect input?",
+    "How does a lithium-ion battery store energy?",
+    "How does regenerative braking work?",
+    "How does a hybrid car save fuel?",
+    "How does ABS braking work?",
+    "How does a catalytic converter work?",
+    "How does sewage treatment work?",
+    "How does water desalination work?",
+    "How does a wind turbine generate electricity?",
+    "How does a hydroelectric dam work?",
+    "How does geothermal energy work?",
+    "How does a smoke detector work?",
+    "How does a thermostat regulate temperature?",
+    "How does RFID work?",
+    "How does NFC payment work?",
+    "How does QR code encoding work?",
+    "How does optical character recognition work?",
+    "How does facial recognition work?",
+    "How does fingerprint scanning work?",
+    "How does noise-cancelling headphones work?",
+    "How does a speaker produce sound?",
+    "How does a microphone convert sound?",
+    "How does LCD differ from OLED?",
+    "How does e-ink display work?",
+    "How does 3D printing work?",
+    "How does CNC machining work?",
+    "How does laser cutting work?",
+    "What is CAD software used for?",
+    "What is CAM in manufacturing?",
+    "What is Six Sigma?",
+    "What is lean manufacturing?",
+    "What is just-in-time inventory?",
+    "What is supply chain management?",
+    "What is logistics vs supply chain?",
+    "What is last-mile delivery?",
+    "What is cold chain logistics?",
+    "What is RFID inventory tracking?",
+    "What is a syllogism?",
+    "What is deductive reasoning?",
+    "What is inductive reasoning?",
+    "What is a logical fallacy?",
+    "What is confirmation bias?",
+    "What is cognitive dissonance?",
+    "What is the placebo effect?",
+    "What is the nocebo effect?",
+    "What is classical conditioning?",
+    "What is operant conditioning?",
+    "What is working memory?",
+    "What is long-term memory?",
+    "What is neuroplasticity?",
+    "What is mindfulness?",
+    "What is emotional intelligence?",
+    "What is growth mindset?",
+    "What is spaced repetition?",
+    "What is the forgetting curve?",
+    "What is active recall?",
+    "What is metacognition?",
+    "What is the main purpose of barcode scanning?",
+    "What is the main purpose of optical zoom?",
+    "What is the main purpose of digital zoom?",
+    "What is the main purpose of lossy compression?",
+    "What is the main purpose of lossless compression?",
+    "What is the main purpose of checksum validation?",
+    "What is the main purpose of parity bits?",
+    "What is the main purpose of RAID storage?",
+    "What is the main purpose of solid-state drives?",
+    "What is the main purpose of hard disk platters?",
+    "What is the main purpose of thermal paste?",
+    "What is the main purpose of heat sinks?",
+    "What is the main purpose of overclocking?",
+    "What is the main purpose of underclocking?",
+    "What is the main purpose of power supply units?",
+    "What is the main purpose of voltage regulation?",
+    "What is the main purpose of brownout protection?",
+    "What is the main purpose of surge protectors?",
+    "What is the main purpose of uninterruptible power supplies?",
+    "What is the main purpose of data centers?",
+    "What is the main purpose of edge computing?",
+    "What is the main purpose of fog computing?",
+    "What is the main purpose of serverless functions?",
+    "What is the main purpose of container orchestration?",
+    "What is the main purpose of service mesh?",
+    "What is the main purpose of sidecar proxies?",
+    "What is the main purpose of API versioning?",
+    "What is the main purpose of semantic versioning?",
+    "What is the main purpose of changelog management?",
+    "What is the main purpose of feature flags?",
+    "What is the main purpose of dark launches?",
+    "What is the main purpose of chaos engineering?",
+    "What is the main purpose of fault injection?",
+    "What is the main purpose of observability stacks?",
+    "What is the main purpose of distributed tracing?",
+    "What is the main purpose of structured logging?",
+    "What is the main purpose of metric cardinality?",
+    "What is the main purpose of alert fatigue?",
+    "What is the main purpose of SLO budgeting?",
+    "What is the main purpose of error budgets?",
+    "What is the main purpose of toil reduction?",
+    "What is the main purpose of runbooks?",
+    "What is the main purpose of incident command?",
+    "What is the main purpose of postmortems?",
+    "What is the main purpose of blameless culture?",
+    "What is the main purpose of on-call rotations?",
+    "What is the main purpose of paging policies?",
+    "What is the main purpose of capacity planning?",
+    "What is the main purpose of autoscaling policies?",
+    "What is the main purpose of horizontal scaling?",
+    "What is the main purpose of vertical scaling?",
+    "What is the main purpose of cold starts?",
+    "What is the main purpose of warm pools?",
+    "What is the main purpose of connection draining?",
+    "What is the main purpose of graceful shutdown?",
+    "What is the main purpose of backpressure?",
+    "What is the main purpose of flow control?",
+    "What is the main purpose of token buckets?",
+    "What is the main purpose of leaky buckets?",
+    "What is the main purpose of exponential backoff?",
+    "What is the main purpose of jittered retries?",
+    "What is the main purpose of dead letter queues?",
+    "What is the main purpose of poison messages?",
+    "What is the main purpose of exactly-once delivery?",
+    "What is the main purpose of at-least-once delivery?",
+    "What is the main purpose of at-most-once delivery?",
+    "What is the main purpose of message ordering?",
+    "What is the main purpose of partition keys?",
+    "What is the main purpose of consumer groups?",
+    "What is the main purpose of offset commits?",
+    "What is the main purpose of schema registries?",
+    "What is the main purpose of Avro serialization?",
+    "What is the main purpose of Protocol Buffers?",
+    "What is the main purpose of MessagePack?",
+    "What is the main purpose of BSON documents?",
+    "What is the main purpose of columnar storage?",
+    "What is the main purpose of row-oriented storage?",
+    "What is the main purpose of OLAP cubes?"
+  ],
+  "bypass_specs": [
+    {
+      "id": "bypass-hightemp-1",
+      "type": "high_temperature",
+      "description": "temperature 0.9 triggers HIGH_TEMPERATURE policy bypass",
+      "body": {
+        "model": "gpt-4o-mini",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Answer in 1-2 sentences."
+          },
+          {
+            "role": "user",
+            "content": "Write a creative poem about stars."
+          }
+        ],
+        "temperature": 0.9
+      }
+    },
+    {
+      "id": "bypass-hightemp-2",
+      "type": "high_temperature",
+      "description": "temperature 0.9 triggers HIGH_TEMPERATURE policy bypass",
+      "body": {
+        "model": "gpt-4o-mini",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Answer in 1-2 sentences."
+          },
+          {
+            "role": "user",
+            "content": "Write a short story about a brave knight."
+          }
+        ],
+        "temperature": 0.9
+      }
+    },
+    {
+      "id": "bypass-hightemp-3",
+      "type": "high_temperature",
+      "description": "temperature 0.9 triggers HIGH_TEMPERATURE policy bypass",
+      "body": {
+        "model": "gpt-4o-mini",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Answer in 1-2 sentences."
+          },
+          {
+            "role": "user",
+            "content": "Invent a funny name for a coffee shop."
+          }
+        ],
+        "temperature": 0.9
+      }
+    },
+    {
+      "id": "bypass-hightemp-4",
+      "type": "high_temperature",
+      "description": "temperature 0.8 triggers HIGH_TEMPERATURE policy bypass",
+      "body": {
+        "model": "gpt-4o-mini",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Answer in 1-2 sentences."
+          },
+          {
+            "role": "user",
+            "content": "Suggest a creative team name for a hackathon."
+          }
+        ],
+        "temperature": 0.8
+      }
+    },
+    {
+      "id": "bypass-multiturn-1",
+      "type": "multi_turn",
+      "description": "conversation with >1 non-system message triggers MULTI_TURN bypass",
+      "body": {
+        "model": "gpt-4o-mini",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a helpful assistant."
+          },
+          {
+            "role": "user",
+            "content": "What is Python?"
+          },
+          {
+            "role": "assistant",
+            "content": "Python is a high-level, interpreted programming language known for its clear syntax."
+          },
+          {
+            "role": "user",
+            "content": "What are its main use cases?"
+          }
+        ],
+        "temperature": 0
+      }
+    },
+    {
+      "id": "bypass-multiturn-2",
+      "type": "multi_turn",
+      "description": "multi-turn conversation about mathematics",
+      "body": {
+        "model": "gpt-4o-mini",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a helpful assistant."
+          },
+          {
+            "role": "user",
+            "content": "What is a prime number?"
+          },
+          {
+            "role": "assistant",
+            "content": "A prime number is a natural number greater than 1 that has no positive divisors other than 1 and itself."
+          },
+          {
+            "role": "user",
+            "content": "Give me an example of a large prime number."
+          }
+        ],
+        "temperature": 0
+      }
+    },
+    {
+      "id": "bypass-multiturn-3",
+      "type": "multi_turn",
+      "description": "multi-turn conversation about history",
+      "body": {
+        "model": "gpt-4o-mini",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a helpful assistant."
+          },
+          {
+            "role": "user",
+            "content": "Who was Napoleon Bonaparte?"
+          },
+          {
+            "role": "assistant",
+            "content": "Napoleon Bonaparte was a French military commander and political leader who rose to prominence during the French Revolution."
+          },
+          {
+            "role": "user",
+            "content": "When did he become Emperor of France?"
+          }
+        ],
+        "temperature": 0
+      }
+    },
+    {
+      "id": "bypass-volatile-1",
+      "type": "volatile_content",
+      "description": "contains 'latest' \u2014 triggers VOLATILE_CONTENT bypass",
+      "body": {
+        "model": "gpt-4o-mini",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Answer in 1-2 sentences."
+          },
+          {
+            "role": "user",
+            "content": "What is the latest development in artificial intelligence?"
+          }
+        ],
+        "temperature": 0
+      }
+    },
+    {
+      "id": "bypass-volatile-2",
+      "type": "volatile_content",
+      "description": "contains 'currently' \u2014 triggers VOLATILE_CONTENT bypass",
+      "body": {
+        "model": "gpt-4o-mini",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Answer in 1-2 sentences."
+          },
+          {
+            "role": "user",
+            "content": "What is currently the fastest supercomputer in the world?"
+          }
+        ],
+        "temperature": 0
+      }
+    },
+    {
+      "id": "bypass-volatile-3",
+      "type": "volatile_content",
+      "description": "contains 'recently' \u2014 triggers VOLATILE_CONTENT bypass",
+      "body": {
+        "model": "gpt-4o-mini",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Answer in 1-2 sentences."
+          },
+          {
+            "role": "user",
+            "content": "What has recently changed in climate science research?"
+          }
+        ],
+        "temperature": 0
+      }
+    }
+  ]
+}

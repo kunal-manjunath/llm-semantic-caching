@@ -118,7 +118,7 @@ def _semantic_enabled(request: Request) -> bool:
 
 
 def _compute_dollars(cfg: Config, model: str, usage: dict) -> float:
-    """Estimate the USD cost of serving *usage* tokens for *model* from cache.
+    """Estimate the USD cost of *usage* tokens for *model*.
 
     Uses the same prefix-match pricing logic as ``stats.get_stats`` so versioned
     model names (e.g. ``gpt-4o-mini-2024-07-18``) resolve to the right entry.
@@ -140,6 +140,49 @@ def _compute_dollars(cfg: Config, model: str, usage: dict) -> float:
     prompt = int(usage.get("prompt_tokens", 0))
     completion = int(usage.get("completion_tokens", 0))
     return (prompt * input_price + completion * output_price) / 1_000_000
+
+
+def _ensure_stream_usage(body: dict) -> dict:
+    """Return a body copy with ``stream_options.include_usage`` set for spend tracking.
+
+    OpenAI-compatible streaming APIs omit the usage block unless this flag is set.
+    Without it, streaming misses/bypasses cannot contribute to dollars-spent.
+    """
+    out = dict(body)
+    stream_options = dict(out.get("stream_options") or {})
+    stream_options["include_usage"] = True
+    out["stream_options"] = stream_options
+    return out
+
+
+def _record_spend_from_completion(cfg: Config, completion: dict, reason: str, model_fallback: str) -> None:
+    """Record estimated upstream spend from a completed chat-completion dict."""
+    usage = completion.get("usage") or {}
+    if not usage:
+        return
+    model_name = str(completion.get("model") or model_fallback or "unknown")
+    prom.record_dollars_spent(model_name, _compute_dollars(cfg, model_name, usage), reason)
+
+
+def _record_spend_from_response_bytes(
+    cfg: Config, content: bytes, reason: str, model_fallback: str
+) -> None:
+    """Parse a non-streaming upstream JSON body and record spend (sync helper)."""
+    try:
+        completion = json.loads(content)
+    except (json.JSONDecodeError, TypeError, ValueError):
+        return
+    if isinstance(completion, dict):
+        _record_spend_from_completion(cfg, completion, reason, model_fallback)
+
+
+def _record_spend_from_stream_sink(
+    cfg: Config, sink: list[bytes], reason: str, model_fallback: str
+) -> None:
+    """Assemble a streaming sink and record spend (sync helper for BackgroundTasks)."""
+    completion = exact.assemble_streaming_response(sink)
+    if completion is not None:
+        _record_spend_from_completion(cfg, completion, reason, model_fallback)
 
 
 # ---------------------------------------------------------------------------
@@ -294,11 +337,12 @@ async def chat_completions(
         if redis_client is not None:
             background_tasks.add_task(stats_mod.record_bypass, redis_client)
         # Jump straight to upstream; result is not stored.
+        up_body = _ensure_stream_usage(body) if streaming else body
         if streaming:
             client, up_resp = await open_stream(
                 cfg.upstream.base_url,
                 "/v1/chat/completions",
-                body,
+                up_body,
                 up_headers,
                 cfg.upstream.timeout_seconds,
             )
@@ -315,16 +359,22 @@ async def chat_completions(
                     media_type=error_ct,
                 )
 
+            bypass_sink: list[bytes] = []
+
             async def _bypass_stream_gen() -> AsyncGenerator[bytes, None]:
                 try:
                     async for chunk in up_resp.aiter_bytes():
                         if chunk:
+                            bypass_sink.append(chunk)
                             yield chunk
                 finally:
                     await up_resp.aclose()
                     await client.aclose()
 
             prom.record_request(model, "bypass", time.monotonic() - t0)
+            background_tasks.add_task(
+                _record_spend_from_stream_sink, cfg, bypass_sink, "bypass", model
+            )
             return StreamingResponse(
                 _bypass_stream_gen(),
                 media_type="text/event-stream",
@@ -344,6 +394,14 @@ async def chat_completions(
             cfg.upstream.timeout_seconds,
         )
         prom.record_request(model, "bypass", time.monotonic() - t0)
+        if bypass_resp.status_code == 200:
+            background_tasks.add_task(
+                _record_spend_from_response_bytes,
+                cfg,
+                bypass_resp.content,
+                "bypass",
+                model,
+            )
         return Response(
             content=bypass_resp.content,
             status_code=bypass_resp.status_code,
@@ -479,10 +537,11 @@ async def chat_completions(
         background_tasks.add_task(stats_mod.record_miss, redis_client)
 
     if streaming:
+        miss_body = _ensure_stream_usage(body)
         client, up_resp = await open_stream(
             cfg.upstream.base_url,
             "/v1/chat/completions",
-            body,
+            miss_body,
             up_headers,
             cfg.upstream.timeout_seconds,
         )
@@ -515,6 +574,9 @@ async def chat_completions(
                 await up_resp.aclose()
                 await client.aclose()
 
+        background_tasks.add_task(
+            _record_spend_from_stream_sink, cfg, sink, "miss", model
+        )
         if redis_client is not None and exact_key is not None:
             background_tasks.add_task(
                 _write_back_streaming,
@@ -544,6 +606,10 @@ async def chat_completions(
     # Record miss latency after the full upstream response is received.
     prom.record_request(model, "miss", time.monotonic() - t0)
 
+    if up_resp.status_code == 200:
+        background_tasks.add_task(
+            _record_spend_from_response_bytes, cfg, up_resp.content, "miss", model
+        )
     if up_resp.status_code == 200 and redis_client is not None and exact_key is not None:
         background_tasks.add_task(
             _write_back_non_streaming,
